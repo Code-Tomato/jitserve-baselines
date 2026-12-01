@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JITServe Long-Stream Diagnosis</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #e5e5e5;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+    .stage {
+      flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 20px; min-height: 0;
+    }
+    .scaler {
+      width: 1280px; height: 720px; flex-shrink: 0;
+      transform-origin: center center;
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none; width: 1280px; height: 720px;
+      background: #ffffff;
+      padding: 56px 76px 52px;
+      position: relative;
+      flex-direction: column;
+    }
+    .slide.active { display: flex; }
+
+    h1 {
+      font-size: 36px; font-weight: 700; color: #111111;
+      letter-spacing: -0.02em; line-height: 1.2;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #111111;
+      margin-bottom: 28px;
+    }
+
+    .content {
+      flex: 1 1 auto;
+      display: flex; flex-direction: column; justify-content: flex-start;
+      gap: 18px;
+    }
+
+    ul {
+      padding-left: 28px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    li {
+      font-size: 22px; line-height: 1.45; color: #111111;
+    }
+    li strong { font-weight: 700; }
+    ul ul {
+      margin-top: 10px;
+      gap: 10px;
+    }
+    ul ul li {
+      font-size: 20px; color: #333333;
+    }
+
+    p.lead {
+      font-size: 21px; line-height: 1.45; color: #222222;
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: #f2f2f2;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      margin-top: 4px;
+    }
+    th {
+      text-align: left; font-size: 16px; font-weight: 700;
+      color: #111111; padding: 10px 12px;
+      border-top: 2px solid #111111;
+      border-bottom: 1.5px solid #111111;
+    }
+    td {
+      font-size: 18px; line-height: 1.35; color: #111111;
+      padding: 11px 12px;
+      border-bottom: 1px solid #d9d9d9;
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: 2px solid #111111;
+    }
+    tr.emphasis td {
+      background: #f2f2f2;
+      font-weight: 700;
+    }
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .footer {
+      position: absolute; left: 76px; right: 76px; bottom: 22px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; color: #666666;
+      border-top: 1px solid #e5e5e5;
+      padding-top: 10px;
+    }
+
+    .notes {
+      display: none; flex-shrink: 0;
+      background: #ffffff; color: #111111;
+      border-top: 1px solid #cccccc;
+      padding: 12px 24px;
+    }
+    .notes.open { display: block; }
+    .notes-inner { max-width: 1100px; margin: 0 auto; font-size: 15px; line-height: 1.45; }
+    .notes-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #555555; margin-bottom: 4px; }
+
+    .controls {
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 18px; background: #f5f5f5; border-top: 1px solid #cccccc;
+      font-size: 13px; color: #333333; user-select: none;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: #ffffff; color: #111111; border: 1px solid #bbbbbb;
+      border-radius: 3px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { background: #eeeeee; }
+    .btn.on { background: #111111; color: #ffffff; border-color: #111111; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div class="scaler" id="scaler">
+
+      <!-- SLIDE 1 -->
+      <section class="slide active"
+        data-note="Summary up front: first, to clear up last time's workload question, short burst and long stream are separate traces, not subtypes of ToT. On the long stream, 98% of ToT calls were written off on arrival. Softening the penalty didn't help, while fixing two length inputs nearly doubled ToT without touching Algorithm 1.">
+        <h1>JITServe Long-Stream Diagnosis: Summary</h1>
+        <div class="content">
+          <ul>
+            <li><strong>Setup:</strong> 7,200-request long stream, 6 req/s, 1&times; A100 40GB (400W), Llama-3.1-8B.</li>
+            <li><strong>Workload split:</strong> "Short burst" (3,000 reqs) and "long stream" (7,200 reqs) are separate traces, not subtypes of ToT. Long stream mix: 48.3% Chat, 48.3% Deadline, 3.4% ToT jobs (~22% of LLM calls).</li>
+            <li><strong>Observation:</strong> 98% of ToT calls were written off on arrival (<code>ratio^100 &approx; 0</code>).</li>
+            <li><strong>Root cause:</strong> Bad length inputs fed to Algorithm 1, not the scheduling algorithm itself.</li>
+            <li><strong>Result:</strong> Softening the penalty (<code>100 &rarr; 1</code>) did not help (343k). Fixing two length inputs nearly doubled ToT (428k &rarr; 802k) with Algorithm 1 unchanged.</li>
+          </ul>
+        </div>
+        <div class="footer">
+          <span>JITServe Baseline Follow-Up</span>
+          <span>1 / 5</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide"
+        data-note="JITServe ranks requests by reward divided by remaining time, where reward drops off as (deadline / predicted_finish)^100. Two bugs inflated ToT's predicted time: ignoring the 256-token cap and summing 3 parallel calls instead of taking max. Softening the penalty to 1 failed because hopeless jobs clogged the queue and ToT's time estimate was still inflated.">
+        <h1>Why ToT Was Written Off on Arrival</h1>
+        <div class="content">
+          <ul>
+            <li><strong>Scoring rule:</strong> <code>priority = reward / remaining_time</code>, with <code>reward &prop; (deadline / predicted_finish)^100</code>.</li>
+            <li><strong>Bug 1 &mdash; ignores <code>max_tokens</code> cap:</strong> ToT calls stop at 256 tokens (mean 158), but JITServe predicted a mean of 834 tokens (5.3&times; too high).</li>
+            <li><strong>Bug 2 &mdash; sums parallel calls:</strong> <code>allocation_control()</code> sums all active calls in a ToT stage (<code>sum</code>) instead of taking the slowest parallel call (<code>max</code>).</li>
+            <li><strong>Effect (<code>policy_trace.csv</code>, 1,914 ToT calls):</strong>
+              <ul>
+                <li>98% written off on arrival &rarr; median wait 10.8 s, p90 wait 568 s.</li>
+                <li>2% not written off &rarr; median wait 1.1 s, 100% finished on time.</li>
+              </ul>
+            </li>
+            <li><strong>Why <code>penalty = 1</code> failed (343k):</strong> Truly hopeless jobs stayed in line and backed up the queue (ToT median wait rose 11 s &rarr; 33 s), while ToT's inflated time still kept its <code>reward / time</code> low.</li>
+          </ul>
+        </div>
+        <div class="footer">
+          <span>Source: jitserve/scheduler/policy.py &amp; results/diag/*/policy_trace.csv</span>
+          <span>2 / 5</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide"
+        data-note="Here are the long-stream results. Every input-fix row leaves Algorithm 1 completely untouched. Combining the 256 cap and parallel max reaches 802k, almost 2x stock JITServe and LTR, and even beats the repo's oracle because oracle still ignores the 256 cap and still sums parallel peers. Total on-time work stays high at 7.68M.">
+        <h1>Long-Stream Results (Algorithm 1 Unchanged)</h1>
+        <div class="content">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28%;">Run</th>
+                <th style="width:42%;">Change</th>
+                <th class="num-col" style="width:15%;">ToT (k tok)</th>
+                <th class="num-col" style="width:15%;">Total (M tok)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>LTR baseline (2 runs)</td>
+                <td>Baseline</td>
+                <td class="num-col">362 / 436</td>
+                <td class="num-col">6.20&ndash;6.40</td>
+              </tr>
+              <tr>
+                <td>JITServe stock (3 runs)</td>
+                <td>2 cold, 1 warm predictor</td>
+                <td class="num-col">466 / 390 / 298</td>
+                <td class="num-col">7.32&ndash;7.53</td>
+              </tr>
+              <tr>
+                <td><code>penalty = 1</code></td>
+                <td>Algorithm tweak (<code>penalty_factor: 100 &rarr; 1</code>)</td>
+                <td class="num-col">343</td>
+                <td class="num-col">7.33</td>
+              </tr>
+              <tr>
+                <td><code>tot_max</code></td>
+                <td>Input fix: parallel <code>max()</code> instead of <code>sum()</code></td>
+                <td class="num-col">573</td>
+                <td class="num-col">7.53</td>
+              </tr>
+              <tr>
+                <td><code>cap256</code> (2 runs)</td>
+                <td>Input fix: cap predicted length at <code>max_tokens=256</code></td>
+                <td class="num-col">585 / 672</td>
+                <td class="num-col">7.58&ndash;7.64</td>
+              </tr>
+              <tr>
+                <td><code>oracle</code> (repo)</td>
+                <td>True length (still uncapped &amp; summed across peers)</td>
+                <td class="num-col">621</td>
+                <td class="num-col">7.80</td>
+              </tr>
+              <tr class="emphasis">
+                <td><code>cap256 + tot_max</code></td>
+                <td>Both input fixes, Algorithm 1 untouched</td>
+                <td class="num-col">802</td>
+                <td class="num-col">7.68</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="lead">Fixing the two ToT length inputs beats stock JITServe ~2&times; and beats repo <code>oracle</code> without hurting Chat/total work.</p>
+        </div>
+        <div class="footer">
+          <span>Metric: SLO-met weighted tokens (prompt + 8 &times; output) on identical 7,200-request trace</span>
+          <span>3 / 5</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide"
+        data-note="To answer your features vs. mechanisms question: Algorithm 1 never reads a graph directly. It only reads these 7 scalar numbers per request. Graph matching only runs upstream to choose the stage deadline, and both ToT bugs sit in the first two input features.">
+        <h1>Algorithm 1 Input Features (Features vs. Mechanisms)</h1>
+        <div class="content">
+          <p class="lead"><strong>Graph structure is not a direct input to Algorithm 1.</strong> Graph matching runs upstream only to assign each stage's <code>deadline</code>.</p>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28%;">Input Feature</th>
+                <th style="width:36%;">Where Used in Algorithm 1</th>
+                <th style="width:36%;">Notes on ToT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>pred_len</code> (predicted output)</td>
+                <td>Remaining work &amp; expected reward</td>
+                <td><strong>Bug 1:</strong> ignores <code>max_tokens=256</code></td>
+              </tr>
+              <tr>
+                <td>Active peers (<code>collection_id</code>)</td>
+                <td>Stage remaining time</td>
+                <td><strong>Bug 2:</strong> uses <code>sum()</code> instead of <code>max()</code></td>
+              </tr>
+              <tr>
+                <td><code>deadline</code> (stage deadline)</td>
+                <td>Lateness ratio (<code>ratio^100</code>)</td>
+                <td>Set by graph matching; 32% arrive &le; 0</td>
+              </tr>
+              <tr>
+                <td><code>input_len</code> (prompt tokens)</td>
+                <td>Goodput points &amp; batch window sort</td>
+                <td>Exact runtime counter</td>
+              </tr>
+              <tr>
+                <td><code>decode_len</code> (already decoded)</td>
+                <td><code>remain_len = pred_len &minus; decode_len</code></td>
+                <td>Exact runtime counter</td>
+              </tr>
+              <tr>
+                <td><code>serve_time</code> (time elapsed)</td>
+                <td><code>predicted_finish = serve_time + remain_time</code></td>
+                <td>Exact runtime counter</td>
+              </tr>
+              <tr>
+                <td><code>unit_time</code> (sec / decode step)</td>
+                <td>Converts remaining tokens to seconds</td>
+                <td>Exact runtime counter</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="footer">
+          <span>Code: jitserve/scheduler/policy.py (lines 276&ndash;380) &amp; slo_scheduler.py (lines 701&ndash;760)</span>
+          <span>4 / 5</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5 -->
+      <section class="slide"
+        data-note="Main takeaway: beating JITServe on ToT came from fixing two workflow-aware input features, not changing the algorithm. Even after this fix, 50% of ToT calls still get written off because of tight stage deadlines. I can share reproduce_jitserve.sh after this call—should I tackle the stage-deadline feature next, or bring these ideas into Pharos?">
+        <h1>Takeaway &amp; Next Steps</h1>
+        <div class="content">
+          <ul>
+            <li><strong>Takeaway:</strong> Beating stock JITServe on ToT did not require changing Algorithm 1&mdash;only fixing two workflow-aware input features (declared <code>max_tokens</code> cap + parallel <code>max</code>).</li>
+            <li><strong>Implication for agentic scheduling / Pharos:</strong> Per-call length alone is not enough for multi-step agents; schedulers need declared token caps and critical-path parallel work.</li>
+            <li><strong>Remaining bottleneck:</strong> Even with <code>cap256 + tot_max</code>, 50% of ToT calls are still written off on arrival (20% arrive with stage <code>deadline &le; 0</code>).</li>
+            <li><strong>Setup script:</strong> <code>reproduce_jitserve.sh</code> is ready to send.</li>
+            <li><strong>Next step?</strong>
+              <ul>
+                <li>Option A: Fix the static stage-deadline feature inside JITServe.</li>
+                <li>Option B: Port these workflow-aware features into Pharos.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="footer">
+          <span>Ready to share: reproduce_jitserve.sh</span>
+          <span>5 / 5</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="notes" id="notes">
+    <div class="notes-inner">
+      <div class="notes-lbl">Speaker Note</div>
+      <div id="noteTxt"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <button class="btn" id="prev">&larr; Prev</button>
+      <button class="btn" id="next">Next &rarr;</button>
+      <span id="counter" style="margin-left:6px;">1 / 5</span>
+    </div>
+    <div class="ctrl-group">
+      <button class="btn" id="notesBtn">Notes (N)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const scaler = document.getElementById('scaler');
+  const stage = document.querySelector('.stage');
+  const counter = document.getElementById('counter');
+  const notes = document.getElementById('notes');
+  const notesBtn = document.getElementById('notesBtn');
+  const noteTxt = document.getElementById('noteTxt');
+  let i = 0;
+
+  function scale() {
+    const s = Math.min((stage.clientWidth - 40) / 1280, (stage.clientHeight - 40) / 720, 1.25);
+    scaler.style.transform = `scale(${Math.max(0.25, s)})`;
+  }
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, idx) => el.classList.toggle('active', idx === i));
+    counter.textContent = `${i + 1} / ${slides.length}`;
+    noteTxt.textContent = slides[i].dataset.note || '';
+  }
+
+  document.getElementById('prev').onclick = () => go(i - 1);
+  document.getElementById('next').onclick = () => go(i + 1);
+  notesBtn.onclick = () => {
+    const open = notes.classList.toggle('open');
+    notesBtn.classList.toggle('on', open);
+    setTimeout(scale, 10);
+  };
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'n' || e.key === 'N') notesBtn.click();
+  });
+  window.addEventListener('resize', scale);
+  go(0);
+  scale();
+</script>
+</body>
+</html>

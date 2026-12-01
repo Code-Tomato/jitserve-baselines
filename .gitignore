@@ -1,0 +1,12 @@
+# Old local drafts / decks
+gemini_deck/
+WALKTHROUGH.md
+
+# Large raw benchmark outputs, archives, traces, and caches
+results/extracted/
+results/traces/
+results/*.tar.gz
+results/__pycache__/
+results/diag/*/
+__pycache__/
+*.pyc

@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 640" width="980" height="640" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#666"/>
+    </marker>
+  </defs>
+  <rect width="980" height="640" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="24" y="38" font-size="21" font-weight="700" fill="#222">The four kinds of requests</text>
+  <text x="24" y="62" font-size="13" fill="#666">Each row is one request playing out over time (not to scale). Brackets show what has to happen on time.</text>
+
+  <!-- Legend -->
+  <rect x="700" y="84" width="14" height="14" rx="3" fill="#2a6fdb"/>
+  <text x="720" y="96" font-size="12" fill="#333">model writing words</text>
+  <rect x="846" y="84" width="14" height="14" rx="3" fill="#e8871e"/>
+  <text x="866" y="96" font-size="12" fill="#333">scoring call</text>
+  <circle cx="707" cy="114" r="4.5" fill="#222"/>
+  <text x="720" y="118" font-size="12" fill="#333">request arrives</text>
+  <line x1="853" y1="106" x2="853" y2="122" stroke="#b3261e" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="866" y="118" font-size="12" fill="#333">deadline</text>
+
+  <!-- Row separators -->
+  <line x1="24" y1="222" x2="956" y2="222" stroke="#e5e5e5"/>
+  <line x1="24" y1="352" x2="956" y2="352" stroke="#e5e5e5"/>
+  <line x1="24" y1="492" x2="956" y2="492" stroke="#e5e5e5"/>
+
+  <!-- ============ Row 1: Quick chat ============ -->
+  <text x="24" y="160" font-size="16" font-weight="700" fill="#222">Quick chat <tspan font-size="12" font-weight="400" fill="#888">(paper: latency-sensitive)</tspan></text>
+  <text font-size="12.5" fill="#555">
+    <tspan x="24" y="181">One question to a chatbot. Someone is</tspan>
+    <tspan x="24" y="198">watching, so the first word must come fast</tspan>
+    <tspan x="24" y="215">and the rest must keep flowing.</tspan>
+  </text>
+  <circle cx="340" cy="175" r="5" fill="#222"/>
+  <!-- steady words -->
+  <g fill="#2a6fdb">
+    <rect x="420" y="166" width="11" height="18" rx="2"/><rect x="437" y="166" width="11" height="18" rx="2"/>
+    <rect x="454" y="166" width="11" height="18" rx="2"/><rect x="471" y="166" width="11" height="18" rx="2"/>
+    <rect x="488" y="166" width="11" height="18" rx="2"/><rect x="505" y="166" width="11" height="18" rx="2"/>
+    <rect x="522" y="166" width="11" height="18" rx="2"/><rect x="539" y="166" width="11" height="18" rx="2"/>
+    <rect x="556" y="166" width="11" height="18" rx="2"/><rect x="573" y="166" width="11" height="18" rx="2"/>
+    <rect x="590" y="166" width="11" height="18" rx="2"/><rect x="607" y="166" width="11" height="18" rx="2"/>
+    <rect x="624" y="166" width="11" height="18" rx="2"/><rect x="641" y="166" width="11" height="18" rx="2"/>
+    <rect x="658" y="166" width="11" height="18" rx="2"/><rect x="675" y="166" width="11" height="18" rx="2"/>
+    <rect x="692" y="166" width="11" height="18" rx="2"/><rect x="709" y="166" width="11" height="18" rx="2"/>
+    <rect x="726" y="166" width="11" height="18" rx="2"/><rect x="743" y="166" width="11" height="18" rx="2"/>
+  </g>
+  <!-- first-word bracket -->
+  <path d="M340,196 v6 h80 v-6" fill="none" stroke="#b3261e" stroke-width="1.6"/>
+  <text x="380" y="217" font-size="12" fill="#b3261e" text-anchor="middle" font-weight="600">first word ≤ 0.8 s</text>
+  <!-- gap bracket -->
+  <path d="M488,158 v-6 h17 v6" fill="none" stroke="#b3261e" stroke-width="1.6"/>
+  <text x="497" y="145" font-size="12" fill="#b3261e" text-anchor="middle" font-weight="600">every gap ≤ 0.08 s</text>
+  <text x="770" y="180" font-size="12" fill="#888">… no end deadline</text>
+
+  <!-- ============ Row 2: Deadline job ============ -->
+  <text x="24" y="262" font-size="16" font-weight="700" fill="#222">Deadline job <tspan font-size="12" font-weight="400" fill="#888">(paper: deadline-sensitive)</tspan></text>
+  <text font-size="12.5" fill="#555">
+    <tspan x="24" y="283">One request nobody watches as it's written,</tspan>
+    <tspan x="24" y="300">like a summary needed by a set time.</tspan>
+    <tspan x="24" y="317">Only the finish time matters.</tspan>
+  </text>
+  <circle cx="340" cy="285" r="5" fill="#222"/>
+  <!-- bursty words: slow start and gaps are fine -->
+  <g fill="#2a6fdb">
+    <rect x="470" y="276" width="11" height="18" rx="2"/><rect x="487" y="276" width="11" height="18" rx="2"/>
+    <rect x="504" y="276" width="11" height="18" rx="2"/>
+    <rect x="566" y="276" width="11" height="18" rx="2"/><rect x="583" y="276" width="11" height="18" rx="2"/>
+    <rect x="600" y="276" width="11" height="18" rx="2"/><rect x="617" y="276" width="11" height="18" rx="2"/>
+    <rect x="690" y="276" width="11" height="18" rx="2"/><rect x="707" y="276" width="11" height="18" rx="2"/>
+    <rect x="724" y="276" width="11" height="18" rx="2"/><rect x="741" y="276" width="11" height="18" rx="2"/>
+    <rect x="758" y="276" width="11" height="18" rx="2"/><rect x="775" y="276" width="11" height="18" rx="2"/>
+  </g>
+  <text x="535" y="270" font-size="11" fill="#888" text-anchor="middle">pauses OK</text>
+  <text x="652" y="270" font-size="11" fill="#888" text-anchor="middle">pauses OK</text>
+  <line x1="820" y1="250" x2="820" y2="318" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M340,306 v6 h480 v-6" fill="none" stroke="#b3261e" stroke-width="1.6"/>
+  <text x="580" y="330" font-size="12" fill="#b3261e" text-anchor="middle" font-weight="600">whole answer done ≤ 8 s</text>
+
+  <!-- ============ Row 3: Tree-of-Thoughts ============ -->
+  <text x="24" y="388" font-size="16" font-weight="700" fill="#222">Tree-of-Thoughts (ToT) <tspan font-size="12" font-weight="400" fill="#888">(paper: compound)</tspan></text>
+  <text font-size="12.5" fill="#555">
+    <tspan x="24" y="409">An agent working on a hard problem:</tspan>
+    <tspan x="24" y="426">8 model calls in 4 rounds. Each round</tspan>
+    <tspan x="24" y="443">has to wait for the one before it.</tspan>
+  </text>
+  <circle cx="340" cy="415" r="5" fill="#222"/>
+  <!-- round 1: draft x3 -->
+  <rect x="352" y="383" width="96" height="17" rx="3" fill="#2a6fdb"/>
+  <rect x="352" y="407" width="96" height="17" rx="3" fill="#2a6fdb"/>
+  <rect x="352" y="431" width="96" height="17" rx="3" fill="#2a6fdb"/>
+  <text x="400" y="466" font-size="12" fill="#333" text-anchor="middle">draft 3 answers</text>
+  <line x1="452" y1="415" x2="474" y2="415" stroke="#666" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- round 2: score -->
+  <rect x="478" y="407" width="62" height="17" rx="3" fill="#e8871e"/>
+  <text x="509" y="466" font-size="12" fill="#333" text-anchor="middle">score, pick one</text>
+  <line x1="544" y1="415" x2="566" y2="415" stroke="#666" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- round 3: revise x3 -->
+  <rect x="570" y="383" width="96" height="17" rx="3" fill="#2a6fdb"/>
+  <rect x="570" y="407" width="96" height="17" rx="3" fill="#2a6fdb"/>
+  <rect x="570" y="431" width="96" height="17" rx="3" fill="#2a6fdb"/>
+  <text x="618" y="466" font-size="12" fill="#333" text-anchor="middle">revise it 3 ways</text>
+  <line x1="670" y1="415" x2="692" y2="415" stroke="#666" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- round 4: score -->
+  <rect x="696" y="407" width="62" height="17" rx="3" fill="#e8871e"/>
+  <text x="727" y="466" font-size="12" fill="#333" text-anchor="middle">score</text>
+  <line x1="790" y1="372" x2="790" y2="452" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M340,474 v6 h450 v-6" fill="none" stroke="#b3261e" stroke-width="1.6"/>
+  <text x="565" y="484" font-size="12" fill="#b3261e" text-anchor="middle" font-weight="600" dy="0">
+    <tspan x="802" y="420" text-anchor="start">whole job</tspan>
+    <tspan x="802" y="436" text-anchor="start">done ≤ 32 s</tspan>
+  </text>
+
+  <!-- ============ Row 4: DeepResearch ============ -->
+  <text x="24" y="528" font-size="16" font-weight="700" fill="#222">DeepResearch <tspan font-size="12" font-weight="400" fill="#888">(paper: compound)</tspan></text>
+  <text font-size="12.5" fill="#555">
+    <tspan x="24" y="549">An agent researching a question: 6 model</tspan>
+    <tspan x="24" y="566">calls in a row (some jobs have 4).</tspan>
+    <tspan x="24" y="583">Only 100 of these per run.</tspan>
+  </text>
+  <circle cx="340" cy="552" r="5" fill="#222"/>
+  <g font-size="11.5" fill="#fff" text-anchor="middle" font-weight="600">
+    <rect x="352" y="541" width="68" height="22" rx="3" fill="#2a6fdb"/><text x="386" y="556">query</text>
+    <rect x="436" y="541" width="68" height="22" rx="3" fill="#2a6fdb"/><text x="470" y="556">search</text>
+    <rect x="520" y="541" width="68" height="22" rx="3" fill="#2a6fdb"/><text x="554" y="556">reflect</text>
+    <rect x="604" y="541" width="68" height="22" rx="3" fill="#2a6fdb"/><text x="638" y="556">search</text>
+    <rect x="688" y="541" width="68" height="22" rx="3" fill="#2a6fdb"/><text x="722" y="556">reflect</text>
+    <rect x="772" y="541" width="68" height="22" rx="3" fill="#2a6fdb"/><text x="806" y="556">answer</text>
+  </g>
+  <g stroke="#666" stroke-width="1.5" marker-end="url(#arr)">
+    <line x1="421" y1="552" x2="434" y2="552"/><line x1="505" y1="552" x2="518" y2="552"/>
+    <line x1="589" y1="552" x2="602" y2="552"/><line x1="673" y1="552" x2="686" y2="552"/>
+    <line x1="757" y1="552" x2="770" y2="552"/>
+  </g>
+  <line x1="862" y1="520" x2="862" y2="590" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M340,576 v6 h522 v-6" fill="none" stroke="#b3261e" stroke-width="1.6"/>
+  <text x="874" y="548" font-size="12" fill="#b3261e" font-weight="600">
+    <tspan x="874" y="548">whole job</tspan>
+    <tspan x="874" y="564">done ≤ 48 s</tspan>
+  </text>
+
+  <text x="24" y="624" font-size="11.5" fill="#888">The agent deadlines are 8 s per step, added up for the whole job. In the short burst: 1,400 quick chats, 1,400 deadline jobs, ~100 ToT jobs, 100 DeepResearch jobs.</text>
+</svg>

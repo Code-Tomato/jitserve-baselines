@@ -1,0 +1,3 @@
+[submodule "JITServe"]
+	path = JITServe
+	url = https://github.com/UIUC-MLSys/JITServe.git
