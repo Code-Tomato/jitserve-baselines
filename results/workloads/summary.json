@@ -1,0 +1,884 @@
+{
+  "bursty": {
+    "jitserve": {
+      "duration": 865.23,
+      "Latency_gpt": 3830.13,
+      "Latency_tok": 3313943.3799,
+      "Throughput_gpt": 1117.52,
+      "Throughput_tok": 966911.8296,
+      "Collective_gpt": 722.51,
+      "Collective_tok": 625137.3273,
+      "Total_gpt": 5670.15,
+      "Total_tok": 4905983.8845,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 881.1,
+          "actual_mean": 286.7,
+          "written_off_pct": 88.4,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.37,
+          "wait_p90": 6.55
+        },
+        "COLLECTIVE": {
+          "n": 1375,
+          "pred_mean": 906.4,
+          "actual_mean": 264.3,
+          "written_off_pct": 86.8,
+          "ddl_le_0_pct": 19.9,
+          "wait_med": 1.4,
+          "wait_p90": 11.28
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 883.2,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.09,
+          "wait_p90": 2.87
+        }
+      }
+    },
+    "tot_max": {
+      "duration": 878.42,
+      "Latency_gpt": 3760.18,
+      "Latency_tok": 3303017.3156,
+      "Throughput_gpt": 1107.0,
+      "Throughput_tok": 972410.94,
+      "Collective_gpt": 766.0,
+      "Collective_tok": 672869.72,
+      "Total_gpt": 5633.18,
+      "Total_tok": 4948297.9756000005,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 735.4,
+          "actual_mean": 286.7,
+          "written_off_pct": 80.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.29,
+          "wait_p90": 8.03
+        },
+        "COLLECTIVE": {
+          "n": 1376,
+          "pred_mean": 839.2,
+          "actual_mean": 262.6,
+          "written_off_pct": 68.0,
+          "ddl_le_0_pct": 15.8,
+          "wait_med": 1.48,
+          "wait_p90": 6.56
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 737.9,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.05,
+          "wait_p90": 2.8
+        }
+      }
+    },
+    "qrf_q50": {
+      "duration": 874.1,
+      "Latency_gpt": 3613.02,
+      "Latency_tok": 3158140.782,
+      "Throughput_gpt": 1042.93,
+      "Throughput_tok": 911625.1130000001,
+      "Collective_gpt": 695.92,
+      "Collective_tok": 608303.672,
+      "Total_gpt": 5351.87,
+      "Total_tok": 4678069.567,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1399,
+          "pred_mean": 647.3,
+          "actual_mean": 286.3,
+          "written_off_pct": 61.5,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.71,
+          "wait_p90": 13.47
+        },
+        "COLLECTIVE": {
+          "n": 1370,
+          "pred_mean": 543.1,
+          "actual_mean": 263.7,
+          "written_off_pct": 60.9,
+          "ddl_le_0_pct": 18.0,
+          "wait_med": 1.78,
+          "wait_p90": 11.5
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 660.4,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.35,
+          "wait_p90": 3.93
+        }
+      }
+    },
+    "qrf_q50_tot_max": {
+      "duration": 856.43,
+      "Latency_gpt": 3782.94,
+      "Latency_tok": 3239823.3041999997,
+      "Throughput_gpt": 1092.72,
+      "Throughput_tok": 935838.1895999999,
+      "Collective_gpt": 749.71,
+      "Collective_tok": 642074.1353,
+      "Total_gpt": 5625.37,
+      "Total_tok": 4817735.6291,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 313.8,
+          "actual_mean": 286.7,
+          "written_off_pct": 34.9,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.4,
+          "wait_p90": 11.33
+        },
+        "COLLECTIVE": {
+          "n": 1376,
+          "pred_mean": 268.2,
+          "actual_mean": 260.3,
+          "written_off_pct": 31.9,
+          "ddl_le_0_pct": 14.8,
+          "wait_med": 1.46,
+          "wait_p90": 3.99
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 312.6,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.33,
+          "wait_p90": 3.79
+        }
+      }
+    },
+    "no_length_prediction": {
+      "duration": 854.28,
+      "Latency_gpt": 3881.54,
+      "Latency_tok": 3315921.9912,
+      "Throughput_gpt": 1169.15,
+      "Throughput_tok": 998781.462,
+      "Collective_gpt": 759.86,
+      "Collective_tok": 649133.2008,
+      "Total_gpt": 5810.55,
+      "Total_tok": 4963836.654,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 1024,
+          "actual_mean": 286.7,
+          "written_off_pct": 91.9,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.25,
+          "wait_p90": 5.51
+        },
+        "COLLECTIVE": {
+          "n": 1373,
+          "pred_mean": 1024,
+          "actual_mean": 261.5,
+          "written_off_pct": 87.5,
+          "ddl_le_0_pct": 15.9,
+          "wait_med": 1.49,
+          "wait_p90": 9.43
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 1024,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.06,
+          "wait_p90": 2.64
+        }
+      }
+    },
+    "no_stage_deadlines": {
+      "duration": 864.13,
+      "Latency_gpt": 3823.69,
+      "Latency_tok": 3304165.2397,
+      "Throughput_gpt": 1057.11,
+      "Throughput_tok": 913480.4642999999,
+      "Collective_gpt": 747.42,
+      "Collective_tok": 645868.0445999999,
+      "Total_gpt": 5628.22,
+      "Total_tok": 4863513.7486000005,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 739.7,
+          "actual_mean": 286.7,
+          "written_off_pct": 80.4,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.41,
+          "wait_p90": 19.4
+        },
+        "COLLECTIVE": {
+          "n": 1376,
+          "pred_mean": 825.9,
+          "actual_mean": 262.4,
+          "written_off_pct": 55.5,
+          "ddl_le_0_pct": 9.3,
+          "wait_med": 1.41,
+          "wait_p90": 4.56
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 740.8,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.2,
+          "wait_p90": 3.08
+        }
+      }
+    },
+    "no_matching": {
+      "duration": 871.01,
+      "Latency_gpt": 3805.92,
+      "Latency_tok": 3314994.3792,
+      "Throughput_gpt": 1128.54,
+      "Throughput_tok": 982969.6253999999,
+      "Collective_gpt": 758.07,
+      "Collective_tok": 660286.5507,
+      "Total_gpt": 5692.54,
+      "Total_tok": 4958259.2654,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 736.6,
+          "actual_mean": 286.7,
+          "written_off_pct": 79.5,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.33,
+          "wait_p90": 5.83
+        },
+        "COLLECTIVE": {
+          "n": 1380,
+          "pred_mean": 822.1,
+          "actual_mean": 259.4,
+          "written_off_pct": 80.9,
+          "ddl_le_0_pct": 14.5,
+          "wait_med": 1.51,
+          "wait_p90": 6.04
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 738.2,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.04,
+          "wait_p90": 2.7
+        }
+      }
+    },
+    "ltr": {
+      "duration": 873.58,
+      "Latency_gpt": 3612.84,
+      "Latency_tok": 3156104.7672,
+      "Throughput_gpt": 1111.71,
+      "Throughput_tok": 971167.6218000001,
+      "Collective_gpt": 801.12,
+      "Collective_tok": 699842.4096,
+      "Total_gpt": 5525.66,
+      "Total_tok": 4827106.0628,
+      "trace": {}
+    }
+  },
+  "poisson": {
+    "jitserve": {
+      "duration": 871.48,
+      "Latency_gpt": 3808.75,
+      "Latency_tok": 3319249.45,
+      "Throughput_gpt": 1230.37,
+      "Throughput_tok": 1072242.8476,
+      "Collective_gpt": 859.49,
+      "Collective_tok": 749028.3452,
+      "Total_gpt": 5898.62,
+      "Total_tok": 5140529.3576,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 736.2,
+          "actual_mean": 286.7,
+          "written_off_pct": 76.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.03,
+          "wait_p90": 3.25
+        },
+        "COLLECTIVE": {
+          "n": 1402,
+          "pred_mean": 821.4,
+          "actual_mean": 258.4,
+          "written_off_pct": 79.9,
+          "ddl_le_0_pct": 12.2,
+          "wait_med": 1.25,
+          "wait_p90": 3.34
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 739.2,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.95,
+          "wait_p90": 2.66
+        }
+      }
+    },
+    "tot_max": {
+      "duration": 871.03,
+      "Latency_gpt": 3825.16,
+      "Latency_tok": 3331829.1147999996,
+      "Throughput_gpt": 1272.59,
+      "Throughput_tok": 1108464.0676999998,
+      "Collective_gpt": 885.43,
+      "Collective_tok": 771236.0928999999,
+      "Total_gpt": 5983.18,
+      "Total_tok": 5211529.2754,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 735.2,
+          "actual_mean": 286.7,
+          "written_off_pct": 76.4,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.05,
+          "wait_p90": 3.07
+        },
+        "COLLECTIVE": {
+          "n": 1398,
+          "pred_mean": 819.7,
+          "actual_mean": 258.8,
+          "written_off_pct": 61.4,
+          "ddl_le_0_pct": 12.0,
+          "wait_med": 1.23,
+          "wait_p90": 3.24
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 738.5,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.98,
+          "wait_p90": 2.54
+        }
+      }
+    },
+    "qrf_q50": {
+      "duration": 864.32,
+      "Latency_gpt": 3846.13,
+      "Latency_tok": 3324287.0816,
+      "Throughput_gpt": 1272.3,
+      "Throughput_tok": 1099674.3360000001,
+      "Collective_gpt": 812.64,
+      "Collective_tok": 702381.0048,
+      "Total_gpt": 5931.07,
+      "Total_tok": 5126342.4224000005,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 305.6,
+          "actual_mean": 286.7,
+          "written_off_pct": 28.5,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.98,
+          "wait_p90": 3.04
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 314.3,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.02,
+          "wait_p90": 2.83
+        },
+        "COLLECTIVE": {
+          "n": 1389,
+          "pred_mean": 271.0,
+          "actual_mean": 258.8,
+          "written_off_pct": 38.9,
+          "ddl_le_0_pct": 11.2,
+          "wait_med": 1.28,
+          "wait_p90": 3.3
+        }
+      }
+    },
+    "qrf_q50_tot_max": {
+      "duration": 868.1,
+      "Latency_gpt": 3817.68,
+      "Latency_tok": 3314128.008,
+      "Throughput_gpt": 1273.09,
+      "Throughput_tok": 1105169.429,
+      "Collective_gpt": 939.43,
+      "Collective_tok": 815519.183,
+      "Total_gpt": 6030.19,
+      "Total_tok": 5234807.939,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 314.2,
+          "actual_mean": 286.7,
+          "written_off_pct": 29.9,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.02,
+          "wait_p90": 3.06
+        },
+        "COLLECTIVE": {
+          "n": 1402,
+          "pred_mean": 258.2,
+          "actual_mean": 257.8,
+          "written_off_pct": 24.8,
+          "ddl_le_0_pct": 11.3,
+          "wait_med": 1.2,
+          "wait_p90": 3.13
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 311.7,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.96,
+          "wait_p90": 2.69
+        }
+      }
+    },
+    "no_length_prediction": {
+      "duration": 869.58,
+      "Latency_gpt": 3829.72,
+      "Latency_tok": 3330247.9176,
+      "Throughput_gpt": 1221.41,
+      "Throughput_tok": 1062113.7078000002,
+      "Collective_gpt": 805.43,
+      "Collective_tok": 700385.8194,
+      "Total_gpt": 5856.56,
+      "Total_tok": 5092747.444800001,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 1024,
+          "actual_mean": 286.7,
+          "written_off_pct": 88.7,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.05,
+          "wait_p90": 3.14
+        },
+        "COLLECTIVE": {
+          "n": 1394,
+          "pred_mean": 1024,
+          "actual_mean": 259.5,
+          "written_off_pct": 87.7,
+          "ddl_le_0_pct": 12.3,
+          "wait_med": 1.22,
+          "wait_p90": 3.6
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 1024,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.96,
+          "wait_p90": 2.5
+        }
+      }
+    },
+    "no_stage_deadlines": {
+      "duration": 868.13,
+      "Latency_gpt": 3822.82,
+      "Latency_tok": 3318704.7266,
+      "Throughput_gpt": 1246.9,
+      "Throughput_tok": 1082471.297,
+      "Collective_gpt": 944.79,
+      "Collective_tok": 820200.5427,
+      "Total_gpt": 6014.5,
+      "Total_tok": 5221367.885,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 736.7,
+          "actual_mean": 286.7,
+          "written_off_pct": 76.1,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.07,
+          "wait_p90": 3.47
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 739.1,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.95,
+          "wait_p90": 2.75
+        },
+        "COLLECTIVE": {
+          "n": 1394,
+          "pred_mean": 824.3,
+          "actual_mean": 257.9,
+          "written_off_pct": 52.1,
+          "ddl_le_0_pct": 6.9,
+          "wait_med": 1.26,
+          "wait_p90": 3.72
+        }
+      }
+    },
+    "no_matching": {
+      "duration": 871.34,
+      "Latency_gpt": 3823.6,
+      "Latency_tok": 3331655.624,
+      "Throughput_gpt": 1250.07,
+      "Throughput_tok": 1089235.9938,
+      "Collective_gpt": 869.61,
+      "Collective_tok": 757725.9774000001,
+      "Total_gpt": 5943.29,
+      "Total_tok": 5178626.3086,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 737.3,
+          "actual_mean": 286.7,
+          "written_off_pct": 76.7,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.01,
+          "wait_p90": 3.04
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 738.0,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.95,
+          "wait_p90": 2.47
+        },
+        "COLLECTIVE": {
+          "n": 1403,
+          "pred_mean": 821.3,
+          "actual_mean": 258.0,
+          "written_off_pct": 80.5,
+          "ddl_le_0_pct": 11.6,
+          "wait_med": 1.26,
+          "wait_p90": 3.3
+        }
+      }
+    },
+    "ltr": {
+      "duration": 869.01,
+      "Latency_gpt": 3773.03,
+      "Latency_tok": 3278800.8003000002,
+      "Throughput_gpt": 1261.22,
+      "Throughput_tok": 1096012.7922,
+      "Collective_gpt": 788.56,
+      "Collective_tok": 685266.5255999999,
+      "Total_gpt": 5822.81,
+      "Total_tok": 5060080.118100001,
+      "trace": {}
+    }
+  },
+  "uniform": {
+    "jitserve": {
+      "duration": 870.09,
+      "Latency_gpt": 3834.29,
+      "Latency_tok": 3336177.3861000002,
+      "Throughput_gpt": 1308.61,
+      "Throughput_tok": 1138608.4749,
+      "Collective_gpt": 862.49,
+      "Collective_tok": 750443.9241000001,
+      "Total_gpt": 6005.39,
+      "Total_tok": 5225229.785100001,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 740.3,
+          "actual_mean": 286.7,
+          "written_off_pct": 76.9,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.89,
+          "wait_p90": 2.84
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 743.6,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.93,
+          "wait_p90": 2.48
+        },
+        "COLLECTIVE": {
+          "n": 1400,
+          "pred_mean": 820.8,
+          "actual_mean": 259.6,
+          "written_off_pct": 80.3,
+          "ddl_le_0_pct": 11.4,
+          "wait_med": 1.27,
+          "wait_p90": 3.05
+        }
+      }
+    },
+    "tot_max": {
+      "duration": 896.23,
+      "Latency_gpt": 3701.96,
+      "Latency_tok": 3317807.6108,
+      "Throughput_gpt": 1280.43,
+      "Throughput_tok": 1147559.7789,
+      "Collective_gpt": 875.7,
+      "Collective_tok": 784828.611,
+      "Total_gpt": 5858.09,
+      "Total_tok": 5250196.000700001,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 740.7,
+          "actual_mean": 286.7,
+          "written_off_pct": 75.1,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.95,
+          "wait_p90": 3.12
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 741.6,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.9,
+          "wait_p90": 2.63
+        },
+        "COLLECTIVE": {
+          "n": 1403,
+          "pred_mean": 821.7,
+          "actual_mean": 258.5,
+          "written_off_pct": 63.6,
+          "ddl_le_0_pct": 11.7,
+          "wait_med": 1.25,
+          "wait_p90": 3.32
+        }
+      }
+    },
+    "qrf_q50": {
+      "duration": 873.06,
+      "Latency_gpt": 3792.92,
+      "Latency_tok": 3311446.7352,
+      "Throughput_gpt": 1230.43,
+      "Throughput_tok": 1074239.2158,
+      "Collective_gpt": 818.25,
+      "Collective_tok": 714381.345,
+      "Total_gpt": 5841.61,
+      "Total_tok": 5100076.0265999995,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 324.8,
+          "actual_mean": 286.7,
+          "written_off_pct": 30.6,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.96,
+          "wait_p90": 2.92
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 332.1,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.97,
+          "wait_p90": 2.75
+        },
+        "COLLECTIVE": {
+          "n": 1382,
+          "pred_mean": 266.7,
+          "actual_mean": 260.3,
+          "written_off_pct": 41.8,
+          "ddl_le_0_pct": 11.4,
+          "wait_med": 1.32,
+          "wait_p90": 3.49
+        }
+      }
+    },
+    "qrf_q50_tot_max": {
+      "duration": 875.72,
+      "Latency_gpt": 3768.78,
+      "Latency_tok": 3300396.0216,
+      "Throughput_gpt": 1219.37,
+      "Throughput_tok": 1067826.6964,
+      "Collective_gpt": 851.47,
+      "Collective_tok": 745649.3084000001,
+      "Total_gpt": 5839.62,
+      "Total_tok": 5113872.0264,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 319.0,
+          "actual_mean": 286.7,
+          "written_off_pct": 31.1,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 1.0,
+          "wait_p90": 3.0
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 335.7,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.97,
+          "wait_p90": 2.7
+        },
+        "COLLECTIVE": {
+          "n": 1401,
+          "pred_mean": 259.7,
+          "actual_mean": 259.2,
+          "written_off_pct": 27.8,
+          "ddl_le_0_pct": 12.4,
+          "wait_med": 1.22,
+          "wait_p90": 3.19
+        }
+      }
+    },
+    "no_length_prediction": {
+      "duration": 888.7,
+      "Latency_gpt": 3750.68,
+      "Latency_tok": 3333229.316,
+      "Throughput_gpt": 1304.38,
+      "Throughput_tok": 1159202.506,
+      "Collective_gpt": 899.07,
+      "Collective_tok": 799003.5090000001,
+      "Total_gpt": 5954.13,
+      "Total_tok": 5291435.331,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 1024,
+          "actual_mean": 286.7,
+          "written_off_pct": 86.7,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.98,
+          "wait_p90": 2.98
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 1024,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.89,
+          "wait_p90": 2.56
+        },
+        "COLLECTIVE": {
+          "n": 1404,
+          "pred_mean": 1024,
+          "actual_mean": 257.8,
+          "written_off_pct": 86.3,
+          "ddl_le_0_pct": 10.9,
+          "wait_med": 1.22,
+          "wait_p90": 3.18
+        }
+      }
+    },
+    "no_stage_deadlines": {
+      "duration": 874.37,
+      "Latency_gpt": 3791.25,
+      "Latency_tok": 3314955.2625,
+      "Throughput_gpt": 1274.54,
+      "Throughput_tok": 1114419.5398,
+      "Collective_gpt": 872.1,
+      "Collective_tok": 762538.077,
+      "Total_gpt": 5937.89,
+      "Total_tok": 5191912.8793,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 745.6,
+          "actual_mean": 286.7,
+          "written_off_pct": 76.1,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.96,
+          "wait_p90": 3.14
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 744.9,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.94,
+          "wait_p90": 2.59
+        },
+        "COLLECTIVE": {
+          "n": 1395,
+          "pred_mean": 820.1,
+          "actual_mean": 260.2,
+          "written_off_pct": 52.8,
+          "ddl_le_0_pct": 7.7,
+          "wait_med": 1.37,
+          "wait_p90": 3.04
+        }
+      }
+    },
+    "no_matching": {
+      "duration": 873.75,
+      "Latency_gpt": 3806.07,
+      "Latency_tok": 3325553.6625,
+      "Throughput_gpt": 1248.33,
+      "Throughput_tok": 1090728.3375,
+      "Collective_gpt": 838.39,
+      "Collective_tok": 732543.2625,
+      "Total_gpt": 5892.79,
+      "Total_tok": 5148825.2625,
+      "trace": {
+        "THROUGHPUT": {
+          "n": 1400,
+          "pred_mean": 736.5,
+          "actual_mean": 286.7,
+          "written_off_pct": 77.3,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.99,
+          "wait_p90": 2.83
+        },
+        "LATENCY": {
+          "n": 1400,
+          "pred_mean": 743.1,
+          "actual_mean": 280.8,
+          "written_off_pct": 0.0,
+          "ddl_le_0_pct": 0.0,
+          "wait_med": 0.98,
+          "wait_p90": 2.54
+        },
+        "COLLECTIVE": {
+          "n": 1397,
+          "pred_mean": 814.2,
+          "actual_mean": 259.2,
+          "written_off_pct": 79.7,
+          "ddl_le_0_pct": 12.1,
+          "wait_med": 1.2,
+          "wait_p90": 3.56
+        }
+      }
+    },
+    "ltr": {
+      "duration": 883.91,
+      "Latency_gpt": 3720.07,
+      "Latency_tok": 3288207.0737,
+      "Throughput_gpt": 1317.67,
+      "Throughput_tok": 1164701.6897,
+      "Collective_gpt": 876.69,
+      "Collective_tok": 774915.0579,
+      "Total_gpt": 5914.43,
+      "Total_tok": 5227823.8213,
+      "trace": {}
+    }
+  }
+}

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" style="font-family: -apple-system, Helvetica, Arial, sans-serif; background:#fff;">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="62" y="22" font-size="13.5" font-weight="700" fill="#111">ToT On-Time Work Change (%) vs. Stock JITServe Across Workloads (No max_tokens)</text>
+  <line x1="62" y1="234.0" x2="737" y2="234.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="238.0" text-anchor="end" font-size="10.5" fill="#444">-75%</text>
+  <line x1="62" y1="194.0" x2="737" y2="194.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="198.0" text-anchor="end" font-size="10.5" fill="#444">-50%</text>
+  <line x1="62" y1="154.0" x2="737" y2="154.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="158.0" text-anchor="end" font-size="10.5" fill="#444">-25%</text>
+  <line x1="62" y1="114.0" x2="737" y2="114.0" stroke="#111" stroke-width="1.3"/>
+  <text x="54" y="118.0" text-anchor="end" font-size="10.5" fill="#444">+0%</text>
+  <line x1="62" y1="74.0" x2="737" y2="74.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="78.0" text-anchor="end" font-size="10.5" fill="#444">+25%</text>
+  <line x1="62" y1="50.0" x2="737" y2="50.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="54.0" text-anchor="end" font-size="10.5" fill="#444">+40%</text>
+  <line x1="62" y1="42" x2="62" y2="242" stroke="#111" stroke-width="1.2"/>
+  <rect x="87.4" y="106.7" width="25" height="7.3" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="99.9" y="101.7" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+5%</text>
+  <rect x="118.4" y="109.3" width="25" height="4.7" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="130.9" y="104.3" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+3%</text>
+  <rect x="149.4" y="101.8" width="25" height="12.2" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="161.9" y="96.8" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+8%</text>
+  <rect x="180.4" y="60.1" width="25" height="53.9" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="192.9" y="55.1" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+34%</text>
+  <text x="146.4" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">Parallel max()</text>
+  <text x="146.4" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(tot_max)</text>
+  <rect x="256.1" y="111.4" width="25" height="2.6" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="268.6" y="106.4" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+2%</text>
+  <rect x="287.1" y="98.8" width="25" height="15.2" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="299.6" y="93.8" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+10%</text>
+  <rect x="318.1" y="108.7" width="25" height="5.3" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="330.6" y="103.7" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+3%</text>
+  <rect x="349.1" y="114.0" width="25" height="112.4" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="361.6" y="237.4" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-70%</text>
+  <text x="315.1" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">No Stage Deadlines</text>
+  <text x="315.1" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(--use-total-deadline)</text>
+  <rect x="424.9" y="103.6" width="25" height="10.4" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="437.4" y="98.6" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+6%</text>
+  <rect x="455.9" y="114.0" width="25" height="10.4" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="468.4" y="135.4" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-6%</text>
+  <rect x="486.9" y="107.9" width="25" height="6.1" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="499.4" y="102.9" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+4%</text>
+  <rect x="517.9" y="83.3" width="25" height="30.7" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="530.4" y="78.3" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+19%</text>
+  <text x="483.9" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">No Length Pred.</text>
+  <text x="483.9" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(const 1024)</text>
+  <rect x="593.6" y="114.0" width="25" height="3.8" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="606.1" y="128.8" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-2%</text>
+  <rect x="624.6" y="112.1" width="25" height="1.9" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="637.1" y="107.1" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+1%</text>
+  <rect x="655.6" y="105.0" width="25" height="9.0" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="668.1" y="100.0" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+6%</text>
+  <rect x="686.6" y="114.0" width="25" height="35.3" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="699.1" y="160.3" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-22%</text>
+  <text x="652.6" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">No Graph Matching</text>
+  <text x="652.6" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(default split)</text>
+  <rect x="62" y="292" width="12" height="10" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="79" y="301" font-size="10.5" fill="#222">Uniform 3k (CV=0.0)</text>
+  <rect x="230" y="292" width="12" height="10" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="247" y="301" font-size="10.5" fill="#222">Poisson 3k (CV=1.0)</text>
+  <rect x="398" y="292" width="12" height="10" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="415" y="301" font-size="10.5" fill="#222">Bursty 3k (CV=1.5)</text>
+  <rect x="566" y="292" width="12" height="10" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="583" y="301" font-size="10.5" fill="#222">Heavy Bursty 7.2k</text>
+</svg>

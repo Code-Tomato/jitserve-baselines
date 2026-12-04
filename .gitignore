@@ -1,6 +1,8 @@
-# Old local drafts / decks
+# Old local drafts / decks & class report (kept local only)
 gemini_deck/
 WALKTHROUGH.md
+REPORT.md
+report/
 
 # Large raw benchmark outputs, archives, traces, and caches
 results/extracted/
@@ -8,5 +10,7 @@ results/traces/
 results/*.tar.gz
 results/__pycache__/
 results/diag/*/
+results/workloads/*/
+results/workloads/*.log
 __pycache__/
 *.pyc

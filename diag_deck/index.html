@@ -3,141 +3,88 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JITServe Long-Stream Diagnosis</title>
+  <title>JITServe Cross-Workload Feature Study</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: #e5e5e5;
-      color: #111111;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      background: #ffffff; color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     }
-
     .app { display: flex; flex-direction: column; width: 100%; height: 100%; }
     .stage {
       flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; padding: 20px; min-height: 0;
+      overflow: hidden; padding: 16px; min-height: 0;
     }
     .scaler {
-      width: 1280px; height: 720px; flex-shrink: 0;
+      width: 1200px; height: 675px; flex-shrink: 0;
       transform-origin: center center;
-      background: #ffffff;
-      border: 1px solid #cccccc;
-      overflow: hidden;
+      background: #ffffff; overflow: hidden;
     }
-
     .slide {
-      display: none; width: 1280px; height: 720px;
-      background: #ffffff;
-      padding: 56px 76px 52px;
-      position: relative;
-      flex-direction: column;
+      display: none; width: 1200px; height: 675px;
+      background: #ffffff; padding: 40px 56px 44px;
+      position: relative; flex-direction: column;
     }
     .slide.active { display: flex; }
-
     h1 {
-      font-size: 36px; font-weight: 700; color: #111111;
-      letter-spacing: -0.02em; line-height: 1.2;
-      padding-bottom: 16px;
-      border-bottom: 2px solid #111111;
-      margin-bottom: 28px;
+      font-size: 32px; font-weight: 700; color: #000000;
+      line-height: 1.2; padding-bottom: 12px;
+      border-bottom: 1px solid #000000; margin-bottom: 24px;
     }
-
     .content {
-      flex: 1 1 auto;
-      display: flex; flex-direction: column; justify-content: flex-start;
-      gap: 18px;
+      flex: 1 1 auto; display: flex; flex-direction: column;
+      justify-content: flex-start; gap: 18px;
     }
-
     ul {
-      padding-left: 28px;
-      display: flex; flex-direction: column; gap: 18px;
+      padding-left: 26px; display: flex; flex-direction: column; gap: 16px;
     }
-    li {
-      font-size: 22px; line-height: 1.45; color: #111111;
-    }
-    li strong { font-weight: 700; }
-    ul ul {
-      margin-top: 10px;
-      gap: 10px;
-    }
-    ul ul li {
-      font-size: 20px; color: #333333;
-    }
-
-    p.lead {
-      font-size: 21px; line-height: 1.45; color: #222222;
-      margin-bottom: 4px;
-    }
-
+    li { font-size: 22px; line-height: 1.45; color: #000000; }
+    p.note-line { font-size: 18px; color: #333333; line-height: 1.4; }
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88em;
-      background: #f2f2f2;
-      padding: 2px 6px;
-      border-radius: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
     }
-
-    table {
-      width: 100%; border-collapse: collapse;
-      margin-top: 4px;
-    }
+    table { width: 100%; border-collapse: collapse; }
     th {
-      text-align: left; font-size: 16px; font-weight: 700;
-      color: #111111; padding: 10px 12px;
-      border-top: 2px solid #111111;
-      border-bottom: 1.5px solid #111111;
+      text-align: left; font-size: 16px; font-weight: 700; color: #000000;
+      padding: 9px 10px; border-top: 2px solid #000000; border-bottom: 1px solid #000000;
     }
     td {
-      font-size: 18px; line-height: 1.35; color: #111111;
-      padding: 11px 12px;
-      border-bottom: 1px solid #d9d9d9;
-      vertical-align: top;
+      font-size: 18px; line-height: 1.35; color: #000000;
+      padding: 9px 10px; border-bottom: 1px solid #cccccc;
     }
-    tbody tr:last-child td {
-      border-bottom: 2px solid #111111;
+    tbody tr:last-child td { border-bottom: 2px solid #000000; }
+    tr.bold td { font-weight: 700; }
+    .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fig {
+      display: flex; justify-content: center; align-items: center;
+      padding: 4px 0;
     }
-    tr.emphasis td {
-      background: #f2f2f2;
-      font-weight: 700;
-    }
-    .num-col {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
+    .fig svg { max-width: 100%; max-height: 330px; height: auto; }
     .footer {
-      position: absolute; left: 76px; right: 76px; bottom: 22px;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 14px; color: #666666;
-      border-top: 1px solid #e5e5e5;
-      padding-top: 10px;
+      position: absolute; left: 56px; right: 56px; bottom: 14px;
+      display: flex; justify-content: space-between;
+      font-size: 14px; color: #555555;
     }
-
     .notes {
-      display: none; flex-shrink: 0;
-      background: #ffffff; color: #111111;
-      border-top: 1px solid #cccccc;
-      padding: 12px 24px;
+      display: none; flex-shrink: 0; background: #ffffff; color: #000000;
+      border-top: 1px solid #cccccc; padding: 12px 24px;
     }
     .notes.open { display: block; }
-    .notes-inner { max-width: 1100px; margin: 0 auto; font-size: 15px; line-height: 1.45; }
-    .notes-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #555555; margin-bottom: 4px; }
-
+    .notes-inner { max-width: 1040px; margin: 0 auto; font-size: 15px; line-height: 1.45; }
     .controls {
       flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 18px; background: #f5f5f5; border-top: 1px solid #cccccc;
+      padding: 8px 18px; background: #ffffff; border-top: 1px solid #dddddd;
       font-size: 13px; color: #333333; user-select: none;
     }
     .ctrl-group { display: flex; align-items: center; gap: 8px; }
     .btn {
-      background: #ffffff; color: #111111; border: 1px solid #bbbbbb;
-      border-radius: 3px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+      background: #ffffff; color: #000000; border: 1px solid #999999;
+      padding: 4px 10px; font-size: 13px; cursor: pointer;
     }
     .btn:hover { background: #eeeeee; }
-    .btn.on { background: #111111; color: #ffffff; border-color: #111111; }
+    .btn.on { background: #000000; color: #ffffff; border-color: #000000; }
   </style>
 </head>
 <body>
@@ -147,194 +94,276 @@
 
       <!-- SLIDE 1 -->
       <section class="slide active"
-        data-note="Summary up front: first, to clear up last time's workload question, short burst and long stream are separate traces, not subtypes of ToT. On the long stream, 98% of ToT calls were written off on arrival. Softening the penalty didn't help, while fixing two length inputs nearly doubled ToT without touching Algorithm 1.">
-        <h1>JITServe Long-Stream Diagnosis: Summary</h1>
+        data-note="Quick recap of what I ran since Tuesday. One small clarification first: ToT's max_tokens=256 is actually sent in the client request, not oracle truth, though real users often leave it loose. So every experiment today uses zero max_tokens: I checked JITServe's QRF predictor and ran 24 runs across Uniform, Poisson, and Bursty traffic on the same 3,000-request trace.">
+        <h1>Follow-Up: No-<code>max_tokens</code> &amp; Cross-Workload Feature Study</h1>
         <div class="content">
           <ul>
-            <li><strong>Setup:</strong> 7,200-request long stream, 6 req/s, 1&times; A100 40GB (400W), Llama-3.1-8B.</li>
-            <li><strong>Workload split:</strong> "Short burst" (3,000 reqs) and "long stream" (7,200 reqs) are separate traces, not subtypes of ToT. Long stream mix: 48.3% Chat, 48.3% Deadline, 3.4% ToT jobs (~22% of LLM calls).</li>
-            <li><strong>Observation:</strong> 98% of ToT calls were written off on arrival (<code>ratio^100 &approx; 0</code>).</li>
-            <li><strong>Root cause:</strong> Bad length inputs fed to Algorithm 1, not the scheduling algorithm itself.</li>
-            <li><strong>Result:</strong> Softening the penalty (<code>100 &rarr; 1</code>) did not help (343k). Fixing two length inputs nearly doubled ToT (428k &rarr; 802k) with Algorithm 1 unchanged.</li>
+            <li><strong>Clarification:</strong> ToT&rsquo;s <code>max_tokens=256</code> is sent by the client payload (<code>client.py:174</code>), not exact oracle truth&mdash;but real users often leave it loose.</li>
+            <li><strong>All runs today use zero <code>max_tokens</code>:</strong>
+              <ul>
+                <li>Checked JITServe&rsquo;s QRF predictor (<code>prediction.py</code>, &sect;4.1) across quantiles <code>q = 0.25&ndash;0.95</code>.</li>
+                <li>Ran <strong>3 arrival patterns &times; 8 variants = 24 GPU runs</strong> on the same 3,000-request trace (6 req/s, 1&times; A100 40GB): <strong>Uniform</strong> (CV=0.0), <strong>Poisson</strong> (CV=1.0), and <strong>Bursty</strong> (BurstGPT, CV=1.5).</li>
+                <li>Compared against our earlier <strong>Heavy Bursty</strong> run (7,200 reqs, ~38% SLO vs. ~65&ndash;70% SLO).</li>
+              </ul>
+            </li>
+            <li><strong>Main finding:</strong> The most important feature <strong>flips across workloads and load levels</strong>. Only parallel <code>max()</code> (<code>tot_max</code>) helps everywhere.</li>
           </ul>
         </div>
         <div class="footer">
-          <span>JITServe Baseline Follow-Up</span>
-          <span>1 / 5</span>
+          <span>JITServe Follow-Up &middot; Dec 4, 2026</span>
+          <span>1 / 6</span>
         </div>
       </section>
 
       <!-- SLIDE 2 -->
       <section class="slide"
-        data-note="JITServe ranks requests by reward divided by remaining time, where reward drops off as (deadline / predicted_finish)^100. Two bugs inflated ToT's predicted time: ignoring the 256-token cap and summing 3 parallel calls instead of taking max. Softening the penalty to 1 failed because hopeless jobs clogged the queue and ToT's time estimate was still inflated.">
-        <h1>Why ToT Was Written Off on Arrival</h1>
+        data-note="You remembered JITServe's predictor right: prediction.py runs a Quantile Regression Forest trained only on LMSYS Chat, predicting the 95th percentile upper bound and refining every 50 tokens. At q=0.95 it predicts ~2x too high on Chat and 4-5x too high on ToT. Lowering to q=0.50 (median) cuts prediction error in half and matches actual medians closely.">
+        <h1>JITServe&rsquo;s QRF Length Predictor (<code>prediction.py</code>)</h1>
         <div class="content">
           <ul>
-            <li><strong>Scoring rule:</strong> <code>priority = reward / remaining_time</code>, with <code>reward &prop; (deadline / predicted_finish)^100</code>.</li>
-            <li><strong>Bug 1 &mdash; ignores <code>max_tokens</code> cap:</strong> ToT calls stop at 256 tokens (mean 158), but JITServe predicted a mean of 834 tokens (5.3&times; too high).</li>
-            <li><strong>Bug 2 &mdash; sums parallel calls:</strong> <code>allocation_control()</code> sums all active calls in a ToT stage (<code>sum</code>) instead of taking the slowest parallel call (<code>max</code>).</li>
-            <li><strong>Effect (<code>policy_trace.csv</code>, 1,914 ToT calls):</strong>
-              <ul>
-                <li>98% written off on arrival &rarr; median wait 10.8 s, p90 wait 568 s.</li>
-                <li>2% not written off &rarr; median wait 1.1 s, 100% finished on time.</li>
-              </ul>
-            </li>
-            <li><strong>Why <code>penalty = 1</code> failed (343k):</strong> Truly hopeless jobs stayed in line and backed up the queue (ToT median wait rose 11 s &rarr; 33 s), while ToT's inflated time still kept its <code>reward / time</code> low.</li>
+            <li>Quantile Regression Forest trained only on LMSYS Chat, using the <strong>95th percentile</strong> (<code>q = 0.95</code>) with conditional refinement every 50 tokens.</li>
+            <li>Lowering to <code>q = 0.50</code> (median) cuts MAE in half (<code>317 &rarr; 148</code>) and matches actual medians closely.</li>
           </ul>
+          <div class="fig">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" style="font-family: -apple-system, Helvetica, Arial, sans-serif; background:#fff;">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="58" y="20" font-size="13" font-weight="700" fill="#111">A. QRF Predicted Mean vs. Actual Length</text>
+  <line x1="58" y1="233.0" x2="358" y2="233.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="237.0" text-anchor="end" font-size="10.5" fill="#555">0</text>
+  <line x1="58" y1="188.0" x2="358" y2="188.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="192.0" text-anchor="end" font-size="10.5" fill="#555">150</text>
+  <line x1="58" y1="143.0" x2="358" y2="143.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="147.0" text-anchor="end" font-size="10.5" fill="#555">300</text>
+  <line x1="58" y1="98.0" x2="358" y2="98.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="102.0" text-anchor="end" font-size="10.5" fill="#555">450</text>
+  <line x1="58" y1="53.0" x2="358" y2="53.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="57.0" text-anchor="end" font-size="10.5" fill="#555">600</text>
+  <line x1="58" y1="38" x2="58" y2="233" stroke="#111" stroke-width="1.2"/>
+  <line x1="58" y1="233" x2="358" y2="233" stroke="#111" stroke-width="1.2"/>
+  <line x1="58" y1="148.7" x2="358" y2="148.7" stroke="#666" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="354" y="144.7" text-anchor="end" font-size="9.5" fill="#444">Actual Chat mean (281)</text>
+  <line x1="58" y1="186.2" x2="358" y2="186.2" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
+  <text x="354" y="197.2" text-anchor="end" font-size="9.5" fill="#111">Actual ToT live mean (156)</text>
+  <text x="83.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.25</text>
+  <text x="145.5" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.50</text>
+  <text x="208.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.75</text>
+  <text x="270.5" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.90</text>
+  <text x="333.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.95</text>
+  <polyline fill="none" stroke="#111" stroke-width="2" points="83.0,175.7 145.5,143.7 208.0,119.8 270.5,82.1 333.0,56.6"/>
+  <polyline fill="none" stroke="#777" stroke-width="1.8" stroke-dasharray="5,3" points="83.0,181.9 145.5,156.7 208.0,130.6 270.5,94.2 333.0,65.0"/>
+  <circle cx="83.0" cy="175.7" r="3.5" fill="#111"/>
+  <text x="83.0" y="167.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">191</text>
+  <circle cx="145.5" cy="143.7" r="3.5" fill="#111"/>
+  <text x="145.5" y="135.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">298</text>
+  <circle cx="208.0" cy="119.8" r="3.5" fill="#111"/>
+  <text x="208.0" y="111.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">377</text>
+  <circle cx="270.5" cy="82.1" r="3.5" fill="#111"/>
+  <text x="270.5" y="74.1" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">503</text>
+  <circle cx="333.0" cy="56.6" r="3.5" fill="#111"/>
+  <text x="333.0" y="48.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">588</text>
+  <rect x="80.0" y="178.9" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="142.5" y="153.7" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="205.0" y="127.6" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="267.5" y="91.2" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="330.0" y="62.0" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <line x1="68" y1="267" x2="88" y2="267" stroke="#111" stroke-width="2"/>
+  <circle cx="78" cy="267" r="3" fill="#111"/>
+  <text x="93" y="271" font-size="10" fill="#111">ToT prompts</text>
+  <line x1="183" y1="267" x2="203" y2="267" stroke="#777" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="208" y="271" font-size="10" fill="#555">Chat prompts</text>
+  <text x="16" y="136" transform="rotate(-90 16 136)" text-anchor="middle" font-size="10.5" fill="#444">Tokens</text>
+  <text x="430" y="20" font-size="13" font-weight="700" fill="#111">B. QRF Mean Absolute Error (Tokens)</text>
+  <line x1="430" y1="233.0" x2="730" y2="233.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="237.0" text-anchor="end" font-size="10.5" fill="#555">0</text>
+  <line x1="430" y1="177.3" x2="730" y2="177.3" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="181.3" text-anchor="end" font-size="10.5" fill="#555">100</text>
+  <line x1="430" y1="121.6" x2="730" y2="121.6" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="125.6" text-anchor="end" font-size="10.5" fill="#555">200</text>
+  <line x1="430" y1="65.9" x2="730" y2="65.9" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="69.9" text-anchor="end" font-size="10.5" fill="#555">300</text>
+  <line x1="430" y1="38" x2="430" y2="233" stroke="#111" stroke-width="1.2"/>
+  <line x1="430" y1="233" x2="730" y2="233" stroke="#111" stroke-width="1.2"/>
+  <rect x="446.0" y="135.7" width="28" height="97.3" fill="#b0b0b0" stroke="#111" stroke-width="1"/>
+  <text x="460.0" y="129.7" text-anchor="middle" font-size="10" font-weight="600" fill="#111">175</text>
+  <text x="460.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.25</text>
+  <rect x="506.0" y="150.3" width="28" height="82.7" fill="#111111" stroke="#111" stroke-width="1"/>
+  <text x="520.0" y="144.3" text-anchor="middle" font-size="10" font-weight="600" fill="#111">148</text>
+  <text x="520.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.50</text>
+  <rect x="566.0" y="141.1" width="28" height="91.9" fill="#b0b0b0" stroke="#111" stroke-width="1"/>
+  <text x="580.0" y="135.1" text-anchor="middle" font-size="10" font-weight="600" fill="#111">165</text>
+  <text x="580.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.75</text>
+  <rect x="626.0" y="95.4" width="28" height="137.6" fill="#b0b0b0" stroke="#111" stroke-width="1"/>
+  <text x="640.0" y="89.4" text-anchor="middle" font-size="10" font-weight="600" fill="#111">247</text>
+  <text x="640.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.90</text>
+  <rect x="686.0" y="56.3" width="28" height="176.7" fill="#555555" stroke="#111" stroke-width="1"/>
+  <text x="700.0" y="50.3" text-anchor="middle" font-size="10" font-weight="600" fill="#111">317</text>
+  <text x="700.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.95</text>
+  <text x="580" y="271" text-anchor="middle" font-size="10" fill="#555">q=0.50 cuts MAE in half vs. default q=0.95 (148 vs. 317)</text>
+</svg>
+          </div>
         </div>
         <div class="footer">
-          <span>Source: jitserve/scheduler/policy.py &amp; results/diag/*/policy_trace.csv</span>
-          <span>2 / 5</span>
+          <span>jitserve/request_analyzer/prediction.py &middot; 2,900 trace prompts</span>
+          <span>2 / 6</span>
         </div>
       </section>
 
       <!-- SLIDE 3 -->
       <section class="slide"
-        data-note="Here are the long-stream results. Every input-fix row leaves Algorithm 1 completely untouched. Combining the 256 cap and parallel max reaches 802k, almost 2x stock JITServe and LTR, and even beats the repo's oracle because oracle still ignores the 256 cap and still sums parallel peers. Total on-time work stays high at 7.68M.">
-        <h1>Long-Stream Results (Algorithm 1 Unchanged)</h1>
+        data-note="Here are all 24 no-max_tokens runs on the same 3,000-request trace (ToT in thousands / Total in millions). Notice three things: first, bursty traffic alone drops stock JITServe ToT by 17% (750k to 625k). Second, tot_max is the only change that beats stock JITServe in all three columns. Third, qrf_q50 alone hurts all three, while qrf_q50 + tot_max wins on Poisson.">
+        <h1>Controlled 3-Workload Sweep (Zero <code>max_tokens</code>)</h1>
         <div class="content">
           <table>
             <thead>
               <tr>
-                <th style="width:28%;">Run</th>
-                <th style="width:42%;">Change</th>
-                <th class="num-col" style="width:15%;">ToT (k tok)</th>
-                <th class="num-col" style="width:15%;">Total (M tok)</th>
+                <th style="width:34%;">Variant (Zero <code>max_tokens</code>)</th>
+                <th class="r" style="width:22%;">Uniform (CV=0.0)</th>
+                <th class="r" style="width:22%;">Poisson (CV=1.0)</th>
+                <th class="r" style="width:22%;">Bursty (CV=1.5)</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>LTR baseline (2 runs)</td>
-                <td>Baseline</td>
-                <td class="num-col">362 / 436</td>
-                <td class="num-col">6.20&ndash;6.40</td>
-              </tr>
-              <tr>
-                <td>JITServe stock (3 runs)</td>
-                <td>2 cold, 1 warm predictor</td>
-                <td class="num-col">466 / 390 / 298</td>
-                <td class="num-col">7.32&ndash;7.53</td>
-              </tr>
-              <tr>
-                <td><code>penalty = 1</code></td>
-                <td>Algorithm tweak (<code>penalty_factor: 100 &rarr; 1</code>)</td>
-                <td class="num-col">343</td>
-                <td class="num-col">7.33</td>
-              </tr>
-              <tr>
-                <td><code>tot_max</code></td>
-                <td>Input fix: parallel <code>max()</code> instead of <code>sum()</code></td>
-                <td class="num-col">573</td>
-                <td class="num-col">7.53</td>
-              </tr>
-              <tr>
-                <td><code>cap256</code> (2 runs)</td>
-                <td>Input fix: cap predicted length at <code>max_tokens=256</code></td>
-                <td class="num-col">585 / 672</td>
-                <td class="num-col">7.58&ndash;7.64</td>
-              </tr>
-              <tr>
-                <td><code>oracle</code> (repo)</td>
-                <td>True length (still uncapped &amp; summed across peers)</td>
-                <td class="num-col">621</td>
-                <td class="num-col">7.80</td>
-              </tr>
-              <tr class="emphasis">
-                <td><code>cap256 + tot_max</code></td>
-                <td>Both input fixes, Algorithm 1 untouched</td>
-                <td class="num-col">802</td>
-                <td class="num-col">7.68</td>
-              </tr>
+              <tr><td><code>jitserve</code> (stock, <code>q=0.95</code>)</td><td class="r">750k / 5.23M</td><td class="r">749k / 5.14M</td><td class="r">625k / 4.91M</td></tr>
+              <tr class="bold"><td><code>tot_max</code> (<code>sum &rarr; max</code>)</td><td class="r">785k (+4.6%) / 5.25M</td><td class="r">771k (+3.0%) / 5.21M</td><td class="r">673k (+7.6%) / 4.95M</td></tr>
+              <tr><td><code>qrf_q50</code> (median QRF)</td><td class="r">714k (&minus;4.8%) / 5.10M</td><td class="r">702k (&minus;6.2%) / 5.13M</td><td class="r">608k (&minus;2.7%) / 4.68M</td></tr>
+              <tr><td><code>qrf_q50_tot_max</code> (both)</td><td class="r">746k (&minus;0.6%) / 5.11M</td><td class="r"><strong>816k (+8.9%) / 5.23M</strong></td><td class="r">642k (+2.7%) / 4.82M</td></tr>
+              <tr><td><code>no_length_prediction</code> (1024)</td><td class="r"><strong>799k (+6.5%) / 5.29M</strong></td><td class="r">700k (&minus;6.5%) / 5.09M</td><td class="r">649k (+3.8%) / 4.96M</td></tr>
+              <tr><td><code>no_stage_deadlines</code> (total ddl)</td><td class="r">763k (+1.6%) / 5.19M</td><td class="r"><strong>820k (+9.5%) / 5.22M</strong></td><td class="r">646k (+3.3%) / 4.86M</td></tr>
+              <tr><td><code>no_matching</code> (default split)</td><td class="r">733k (&minus;2.4%) / 5.15M</td><td class="r">758k (+1.2%) / 5.18M</td><td class="r">660k (+5.6%) / 4.96M</td></tr>
+              <tr><td><code>ltr</code> (baseline)</td><td class="r">775k (+3.3%) / 5.23M</td><td class="r">685k (&minus;8.5%) / 5.06M</td><td class="r">700k (+12.0%) / 4.83M</td></tr>
             </tbody>
           </table>
-          <p class="lead">Fixing the two ToT length inputs beats stock JITServe ~2&times; and beats repo <code>oracle</code> without hurting Chat/total work.</p>
+          <p class="note-line">Values: On-time weighted tokens (ToT in k / Total in M). Same 3,000-request trace at 6 req/s.</p>
         </div>
         <div class="footer">
-          <span>Metric: SLO-met weighted tokens (prompt + 8 &times; output) on identical 7,200-request trace</span>
-          <span>3 / 5</span>
+          <span>Steady 400W A100 runs (854&ndash;896s); 6 early host-throttled bursty runs re-run cleanly</span>
+          <span>3 / 6</span>
         </div>
       </section>
 
       <!-- SLIDE 4 -->
       <section class="slide"
-        data-note="To answer your features vs. mechanisms question: Algorithm 1 never reads a graph directly. It only reads these 7 scalar numbers per request. Graph matching only runs upstream to choose the stage deadline, and both ToT bugs sit in the first two input features.">
-        <h1>Algorithm 1 Input Features (Features vs. Mechanisms)</h1>
+        data-note="Even though q=0.50 cut prediction error in half, running q=0.50 alone made scheduling worse on every workload. The trace logs explain why: at q=0.95, 76-80% of slow Deadline jobs are rejected on arrival. At q=0.50, rejection drops to 28-35%, so long Deadline jobs get admitted, still miss their deadline, and waste GPU time. That actually backs up JITServe's conservative upper-bound argument.">
+        <h1>Why Median QRF (<code>q = 0.50</code>) Hurts Standalone</h1>
         <div class="content">
-          <p class="lead"><strong>Graph structure is not a direct input to Algorithm 1.</strong> Graph matching runs upstream only to assign each stage's <code>deadline</code>.</p>
-          <table>
-            <thead>
-              <tr>
-                <th style="width:28%;">Input Feature</th>
-                <th style="width:36%;">Where Used in Algorithm 1</th>
-                <th style="width:36%;">Notes on ToT</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>pred_len</code> (predicted output)</td>
-                <td>Remaining work &amp; expected reward</td>
-                <td><strong>Bug 1:</strong> ignores <code>max_tokens=256</code></td>
-              </tr>
-              <tr>
-                <td>Active peers (<code>collection_id</code>)</td>
-                <td>Stage remaining time</td>
-                <td><strong>Bug 2:</strong> uses <code>sum()</code> instead of <code>max()</code></td>
-              </tr>
-              <tr>
-                <td><code>deadline</code> (stage deadline)</td>
-                <td>Lateness ratio (<code>ratio^100</code>)</td>
-                <td>Set by graph matching; 32% arrive &le; 0</td>
-              </tr>
-              <tr>
-                <td><code>input_len</code> (prompt tokens)</td>
-                <td>Goodput points &amp; batch window sort</td>
-                <td>Exact runtime counter</td>
-              </tr>
-              <tr>
-                <td><code>decode_len</code> (already decoded)</td>
-                <td><code>remain_len = pred_len &minus; decode_len</code></td>
-                <td>Exact runtime counter</td>
-              </tr>
-              <tr>
-                <td><code>serve_time</code> (time elapsed)</td>
-                <td><code>predicted_finish = serve_time + remain_time</code></td>
-                <td>Exact runtime counter</td>
-              </tr>
-              <tr>
-                <td><code>unit_time</code> (sec / decode step)</td>
-                <td>Converts remaining tokens to seconds</td>
-                <td>Exact runtime counter</td>
-              </tr>
-            </tbody>
-          </table>
+          <ul>
+            <li><strong>Result:</strong> Even though <code>q = 0.50</code> cuts prediction MAE in half, <code>qrf_q50</code> alone lowers ToT (&minus;2.7% to &minus;6.2%) and Total (&minus;0.3% to &minus;4.6%) on all three workloads.</li>
+            <li><strong>Why (from <code>policy_trace.csv</code>):</strong> Under <code>q = 0.50</code>, Deadline write-offs drop from <strong>76&ndash;80% &rarr; 28&ndash;35%</strong>. Long Deadline jobs get admitted, miss their SLO anyway, and steal GPU slots.</li>
+            <li><strong>Takeaway:</strong> This empirically validates JITServe&rsquo;s conservative bound&mdash;<em>under-predicting</em> single-call jobs hurts more than over-predicting them.</li>
+            <li><strong>Exception:</strong> Pairing <code>q = 0.50</code> with <code>tot_max</code> wins on Poisson (<code>816k</code> ToT, <code>5.23M</code> Total), but still hurts Deadline on Uniform.</li>
+          </ul>
         </div>
         <div class="footer">
-          <span>Code: jitserve/scheduler/policy.py (lines 276&ndash;380) &amp; slo_scheduler.py (lines 701&ndash;760)</span>
-          <span>4 / 5</span>
+          <span>Source: policy_trace.csv write-off rates across all 24 runs</span>
+          <span>4 / 6</span>
         </div>
       </section>
 
       <!-- SLIDE 5 -->
       <section class="slide"
-        data-note="Main takeaway: beating JITServe on ToT came from fixing two workflow-aware input features, not changing the algorithm. Even after this fix, 50% of ToT calls still get written off because of tight stage deadlines. I can share reproduce_jitserve.sh after this call—should I tackle the stage-deadline feature next, or bring these ideas into Pharos?">
-        <h1>Takeaway &amp; Next Steps</h1>
+        data-note="This chart answers your main question: yes, feature importance flips by workload and load. Look at stage deadlines: on moderate Poisson load, removing them helps ToT by +9.5%, because static splits are too tight. Under heavy bursty overload, removing them crashes ToT by -70% because DeepResearch jobs starve the queue. Only tot_max helps in every regime.">
+        <h1>Feature Importance Flips by Workload &amp; Load</h1>
         <div class="content">
+          <div class="fig">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" style="font-family: -apple-system, Helvetica, Arial, sans-serif; background:#fff;">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="62" y="22" font-size="13.5" font-weight="700" fill="#111">ToT On-Time Work Change (%) vs. Stock JITServe Across Workloads (No max_tokens)</text>
+  <line x1="62" y1="234.0" x2="737" y2="234.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="238.0" text-anchor="end" font-size="10.5" fill="#444">-75%</text>
+  <line x1="62" y1="194.0" x2="737" y2="194.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="198.0" text-anchor="end" font-size="10.5" fill="#444">-50%</text>
+  <line x1="62" y1="154.0" x2="737" y2="154.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="158.0" text-anchor="end" font-size="10.5" fill="#444">-25%</text>
+  <line x1="62" y1="114.0" x2="737" y2="114.0" stroke="#111" stroke-width="1.3"/>
+  <text x="54" y="118.0" text-anchor="end" font-size="10.5" fill="#444">+0%</text>
+  <line x1="62" y1="74.0" x2="737" y2="74.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="78.0" text-anchor="end" font-size="10.5" fill="#444">+25%</text>
+  <line x1="62" y1="50.0" x2="737" y2="50.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="54" y="54.0" text-anchor="end" font-size="10.5" fill="#444">+40%</text>
+  <line x1="62" y1="42" x2="62" y2="242" stroke="#111" stroke-width="1.2"/>
+  <rect x="87.4" y="106.7" width="25" height="7.3" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="99.9" y="101.7" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+5%</text>
+  <rect x="118.4" y="109.3" width="25" height="4.7" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="130.9" y="104.3" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+3%</text>
+  <rect x="149.4" y="101.8" width="25" height="12.2" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="161.9" y="96.8" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+8%</text>
+  <rect x="180.4" y="60.1" width="25" height="53.9" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="192.9" y="55.1" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+34%</text>
+  <text x="146.4" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">Parallel max()</text>
+  <text x="146.4" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(tot_max)</text>
+  <rect x="256.1" y="111.4" width="25" height="2.6" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="268.6" y="106.4" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+2%</text>
+  <rect x="287.1" y="98.8" width="25" height="15.2" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="299.6" y="93.8" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+10%</text>
+  <rect x="318.1" y="108.7" width="25" height="5.3" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="330.6" y="103.7" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+3%</text>
+  <rect x="349.1" y="114.0" width="25" height="112.4" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="361.6" y="237.4" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-70%</text>
+  <text x="315.1" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">No Stage Deadlines</text>
+  <text x="315.1" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(--use-total-deadline)</text>
+  <rect x="424.9" y="103.6" width="25" height="10.4" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="437.4" y="98.6" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+6%</text>
+  <rect x="455.9" y="114.0" width="25" height="10.4" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="468.4" y="135.4" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-6%</text>
+  <rect x="486.9" y="107.9" width="25" height="6.1" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="499.4" y="102.9" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+4%</text>
+  <rect x="517.9" y="83.3" width="25" height="30.7" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="530.4" y="78.3" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+19%</text>
+  <text x="483.9" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">No Length Pred.</text>
+  <text x="483.9" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(const 1024)</text>
+  <rect x="593.6" y="114.0" width="25" height="3.8" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="606.1" y="128.8" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-2%</text>
+  <rect x="624.6" y="112.1" width="25" height="1.9" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="637.1" y="107.1" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+1%</text>
+  <rect x="655.6" y="105.0" width="25" height="9.0" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="668.1" y="100.0" text-anchor="middle" font-size="9" font-weight="600" fill="#111">+6%</text>
+  <rect x="686.6" y="114.0" width="25" height="35.3" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="699.1" y="160.3" text-anchor="middle" font-size="9" font-weight="600" fill="#111">-22%</text>
+  <text x="652.6" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#111">No Graph Matching</text>
+  <text x="652.6" y="278" text-anchor="middle" font-size="11" font-weight="400" fill="#555">(default split)</text>
+  <rect x="62" y="292" width="12" height="10" fill="#ffffff" stroke="#111111" stroke-width="1.1"/>
+  <text x="79" y="301" font-size="10.5" fill="#222">Uniform 3k (CV=0.0)</text>
+  <rect x="230" y="292" width="12" height="10" fill="#cccccc" stroke="#111111" stroke-width="1.1"/>
+  <text x="247" y="301" font-size="10.5" fill="#222">Poisson 3k (CV=1.0)</text>
+  <rect x="398" y="292" width="12" height="10" fill="#777777" stroke="#111111" stroke-width="1.1"/>
+  <text x="415" y="301" font-size="10.5" fill="#222">Bursty 3k (CV=1.5)</text>
+  <rect x="566" y="292" width="12" height="10" fill="#111111" stroke="#111111" stroke-width="1.1"/>
+  <text x="583" y="301" font-size="10.5" fill="#222">Heavy Bursty 7.2k</text>
+</svg>
+          </div>
           <ul>
-            <li><strong>Takeaway:</strong> Beating stock JITServe on ToT did not require changing Algorithm 1&mdash;only fixing two workflow-aware input features (declared <code>max_tokens</code> cap + parallel <code>max</code>).</li>
-            <li><strong>Implication for agentic scheduling / Pharos:</strong> Per-call length alone is not enough for multi-step agents; schedulers need declared token caps and critical-path parallel work.</li>
-            <li><strong>Remaining bottleneck:</strong> Even with <code>cap256 + tot_max</code>, 50% of ToT calls are still written off on arrival (20% arrive with stage <code>deadline &le; 0</code>).</li>
-            <li><strong>Setup script:</strong> <code>reproduce_jitserve.sh</code> is ready to send.</li>
-            <li><strong>Next step?</strong>
-              <ul>
-                <li>Option A: Fix the static stage-deadline feature inside JITServe.</li>
-                <li>Option B: Port these workflow-aware features into Pharos.</li>
-              </ul>
-            </li>
+            <li><strong>Heavy Bursty Overload (7.2k):</strong> Stage deadlines are #1 (&minus;70% ToT, &minus;11% Total when removed; DeepResearch starves Deadline wait <code>5s &rarr; 193s</code>).</li>
+            <li><strong>Moderate Poisson (3k):</strong> Sign flips&mdash;removing stage deadlines <em>helps</em> ToT (+9.5%), while length prediction becomes key (&minus;6.5% when removed).</li>
+            <li><strong>Universal win:</strong> Only parallel <code>max()</code> (<code>tot_max</code>) improves ToT in all 4 regimes with zero <code>max_tokens</code>.</li>
           </ul>
         </div>
         <div class="footer">
-          <span>Ready to share: reproduce_jitserve.sh</span>
-          <span>5 / 5</span>
+          <span>Zero max_tokens in every bar &middot; Heavy Bursty 7.2k from prior diag suite</span>
+          <span>5 / 6</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6 -->
+      <section class="slide"
+        data-note="Big picture: fixed hand-tuned features like q=0.95 and static stage splits win in one regime and backfire in another, which directly supports workload-adaptive scheduling in Pharos. I also finished a 3-page report covering all 38 runs for Prof. Akella, and everything is on GitHub.">
+        <h1>Takeaway &amp; Report</h1>
+        <div class="content">
+          <ul>
+            <li><strong>Why static features break:</strong> The same feature (<code>q = 0.95</code>, static stage deadlines) helps under one load/arrival pattern and hurts under another.</li>
+            <li><strong>Three features agentic schedulers actually need:</strong>
+              <ul>
+                <li>Parallel critical-path work (<code>max</code>, not <code>sum</code>).</li>
+                <li>Congestion-adaptive deadline slack (tight under heavy overload, relaxed under moderate load).</li>
+                <li>Workload-calibrated length bounds (not one out-of-distribution Chat quantile).</li>
+              </ul>
+            </li>
+            <li><strong>Class report for Prof. Akella:</strong> 3-page PDF ready (<code>report/akella_report.pdf</code> &amp; <code>REPORT.md</code>) covering all 38 runs.</li>
+            <li><strong>Repo:</strong> <code>github.com/Code-Tomato/jitserve-baselines</code> (<code>JITServe</code> submodule untouched).</li>
+          </ul>
+        </div>
+        <div class="footer">
+          <span>Ready to share &middot; Dec 4, 2026</span>
+          <span>6 / 6</span>
         </div>
       </section>
 
@@ -342,17 +371,14 @@
   </div>
 
   <div class="notes" id="notes">
-    <div class="notes-inner">
-      <div class="notes-lbl">Speaker Note</div>
-      <div id="noteTxt"></div>
-    </div>
+    <div class="notes-inner" id="noteTxt"></div>
   </div>
 
   <div class="controls">
     <div class="ctrl-group">
       <button class="btn" id="prev">&larr; Prev</button>
       <button class="btn" id="next">Next &rarr;</button>
-      <span id="counter" style="margin-left:6px;">1 / 5</span>
+      <span id="counter" style="margin-left:6px;">1 / 6</span>
     </div>
     <div class="ctrl-group">
       <button class="btn" id="notesBtn">Notes (N)</button>
@@ -371,7 +397,7 @@
   let i = 0;
 
   function scale() {
-    const s = Math.min((stage.clientWidth - 40) / 1280, (stage.clientHeight - 40) / 720, 1.25);
+    const s = Math.min((stage.clientWidth - 24) / 1200, (stage.clientHeight - 24) / 675, 1.3);
     scaler.style.transform = `scale(${Math.max(0.25, s)})`;
   }
 

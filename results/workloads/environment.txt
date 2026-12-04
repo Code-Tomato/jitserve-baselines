@@ -1,0 +1,518 @@
+## pip freeze
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+annotated-doc==0.0.6
+annotated-types==0.8.0
+anyio==4.16.0
+async-timeout==5.0.1
+attrs==26.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+cloudpickle==3.1.3
+compressed-tensors==0.7.1
+contourpy==1.3.2
+cycler==0.12.1
+datasets==3.6.0
+dill==0.3.8
+diskcache==5.6.3
+einops==0.8.2
+exceptiongroup==1.3.2
+fastapi==0.162.5
+filelock==4.1.0
+fonttools==4.65.0
+frozenlist==1.8.0
+fsspec==2025.3.0
+gguf==0.10.0
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.14.0
+httptools==0.9.0
+httpx2==2.14.0
+huggingface-hub==0.36.2
+idna==3.20
+importlib-metadata==9.0.1
+interegular==0.3.3
+jinja2==3.1.6
+jiter==0.18.0
+-e file:///root/JITServe
+joblib==1.6.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+kiwisolver==1.5.1
+lark==1.3.1
+llvmlite==0.50.0
+lm-format-enforcer==0.10.6
+markdown-it-py==4.3.0
+markupsafe==3.0.4
+matplotlib==3.10.9
+mdurl==0.1.2
+mistral-common==1.12.0
+mpmath==1.3.0
+msgpack==1.2.4
+msgspec==0.23.0
+multidict==7.1.0
+multiprocess==0.70.16
+nest-asyncio==1.6.0
+networkx==3.4.2
+numba==0.68.1
+numpy==1.26.4
+nvidia-cublas-cu12==12.4.5.8
+nvidia-cuda-cupti-cu12==12.4.127
+nvidia-cuda-nvrtc-cu12==12.4.127
+nvidia-cuda-runtime-cu12==12.4.127
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cufft-cu12==11.2.1.3
+nvidia-curand-cu12==10.3.5.147
+nvidia-cusolver-cu12==11.6.1.9
+nvidia-cusparse-cu12==12.3.1.170
+nvidia-ml-py==13.615.71
+nvidia-nccl-cu12==2.21.5
+nvidia-nvjitlink-cu12==12.4.127
+nvidia-nvtx-cu12==12.4.127
+openai==3.62.2
+opencv-python-headless==4.11.0.86
+opentelemetry-api==1.45.3
+outlines==0.0.46
+packaging==26.4
+pandas==2.3.3
+partial-json-parser==0.2.1.1.post7
+pillow==12.3.0
+pip==26.3
+prometheus-client==0.26.0
+prometheus-fastapi-instrumentator==8.1.0
+propcache==0.5.4
+protobuf==7.36.2
+psutil==7.2.2
+py-cpuinfo==9.0.0
+pyairports==0.0.1
+pyarrow==19.0.1
+pycountry==26.2.16
+pydantic==2.14.4
+pydantic-core==2.50.5
+pydantic-extra-types==2.11.1
+pygments==2.21.0
+pyparsing==3.3.3
+python-dateutil==3.0.0
+python-dotenv==1.2.4
+pytz==2026.6
+pyyaml==6.0.4
+pyzmq==27.3.0
+quantile-forest==1.4.2
+ray==2.60.1
+referencing==0.37.0
+regex==2026.9.29
+requests==2.34.2
+rich==15.0.0
+rpds-py==0.30.0
+safetensors==0.8.0
+scikit-learn==1.5.1
+scipy==1.15.3
+seaborn==0.13.2
+sentencepiece==0.2.3
+setuptools==84.2.1
+shellingham==1.5.4
+six==1.17.0
+sniffio==1.3.1
+starlette==1.7.0
+sympy==1.13.1
+threadpoolctl==3.8.0
+tiktoken==0.14.0
+tokenizers==0.21.4
+tomli==2.5.0
+torch==2.5.0
+torchvision==0.20.0
+tqdm==4.70.1
+transformers==4.47.0
+triton==3.1.0
+truststore==0.10.5
+typer==0.29.1
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+urllib3==2.8.0
+uvicorn==0.54.0
+uvloop==0.23.0
+vllm @ https://vllm-wheels.s3.us-west-2.amazonaws.com/32176fee733b76b295346870d717d44cb7102944/vllm-1.0.0.dev-cp38-abi3-manylinux1_x86_64.whl
+watchfiles==1.3.0
+websockets==16.1.1
+wheel==0.48.0
+xformers==0.0.28.post2
+xxhash==4.1.0
+yarl==1.25.1
+zipp==4.1.2
+## git
+ef3ab0c3f3cf42baa6dc3f928bee7675c2efa0c6
+ M benchmark/trace/client.py
+ M jitserve/request_analyzer/graph_context.py
+ M jitserve/scheduler/policy.py
+ M scripts/ablation/benchmark_e2e_burst.sh
+ M scripts/ablation/benchmark_slosserve.sh
+ M scripts/e2e/benchmark_oracle.sh
+ M scripts/e2e/benchmark_rps.sh
+ M scripts/e2e/benchmark_throughput.sh
+ M scripts/e2e/benchmark_timeline.sh
+?? benchmarks/
+diff --git a/benchmark/trace/client.py b/benchmark/trace/client.py
+index 1c737f0..d10524d 100644
+--- a/benchmark/trace/client.py
++++ b/benchmark/trace/client.py
+@@ -102,6 +102,23 @@ async def get_request(
+ ) -> AsyncGenerator[RequestInfo, None]:
+     request_num = len(input_requests)
+     input_requests = iter(input_requests)
++    _arrival_mode = os.environ.get('JITSERVE_ARRIVAL_MODE', '').lower()
++    if _arrival_mode == 'bursty':
++        burst = True
++    elif _arrival_mode == 'uniform':
++        print(f'Using uniform arrival pattern (interval={poisson_lambda/1000.0:.4f}s).', flush=True)
++        for request in input_requests:
++            await asyncio.sleep(poisson_lambda / 1000.0)
++            yield request
++        return
++    elif _arrival_mode == 'poisson':
++        _seed = int(os.environ.get('JITSERVE_ARRIVAL_SEED', '42'))
++        _rng = np.random.default_rng(_seed)
++        print(f'Using Poisson (exponential) arrival pattern (mean={poisson_lambda/1000.0:.4f}s, seed={_seed}).', flush=True)
++        for request in input_requests:
++            await asyncio.sleep(float(_rng.exponential(poisson_lambda / 1000.0)))
++            yield request
++        return
+     # if burst using the burst pattern
+     if burst:
+         print("Using BurstGPT pattern.")
+diff --git a/jitserve/request_analyzer/graph_context.py b/jitserve/request_analyzer/graph_context.py
+index ab8e70d..4470428 100644
+--- a/jitserve/request_analyzer/graph_context.py
++++ b/jitserve/request_analyzer/graph_context.py
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ 
++import os
++
+ from typing import Dict, List, Optional, Set, Tuple
+ 
+ from vllm.logger import init_logger
+@@ -162,8 +164,7 @@ class GraphMatchContext:
+             tot_structure = self.collection_graph_unfinished_dict[collection_id]
+             unfinished_graph = tot_structure.convert_to_unfinished_graph(
+                 self._encode_prompt_len(prompt), None)
+-            best_match = self.dynamic_clustering.find_best_match(
+-                unfinished_graph)
++            best_match = (None if os.environ.get('JITSERVE_NO_MATCH') else self.dynamic_clustering.find_best_match(unfinished_graph))
+             stage = len(unfinished_graph.nodes)
+             if best_match and best_match.times:
+                 if stage < len(best_match.times):
+@@ -179,7 +180,7 @@ class GraphMatchContext:
+             collection_id]
+         unfinished_graph = deepresearch_structure.convert_to_unfinished_graph(
+             self._encode_prompt_len(prompt), None)
+-        best_match = self.dynamic_clustering.find_best_match(unfinished_graph)
++        best_match = (None if os.environ.get('JITSERVE_NO_MATCH') else self.dynamic_clustering.find_best_match(unfinished_graph))
+         if best_match and best_match.times and stage_id < len(best_match.times):
+             ratio_1 = best_match.times[stage_id] / sum(best_match.times)
+             ratio_2 = Default_DeepResearch_Requests_Pattern[stage_id] / sum(
+@@ -199,8 +200,7 @@ class GraphMatchContext:
+             tot_structure = self.collection_graph_unfinished_dict[collection_id]
+             unfinished_graph = tot_structure.convert_to_unfinished_graph(
+                 self._encode_prompt_len(prompt), None)
+-            best_match = self.dynamic_clustering.find_best_match(
+-                unfinished_graph)
++            best_match = (None if os.environ.get('JITSERVE_NO_MATCH') else self.dynamic_clustering.find_best_match(unfinished_graph))
+             stage = len(unfinished_graph.nodes) - 1
+             logger.info(
+                 f"ToT collection_id: {collection_id}, stage: {stage}, best_match: {best_match}"
+@@ -218,7 +218,7 @@ class GraphMatchContext:
+             collection_id]
+         unfinished_graph = deepresearch_structure.convert_to_unfinished_graph(
+             self._encode_prompt_len(prompt), None)
+-        best_match = self.dynamic_clustering.find_best_match(unfinished_graph)
++        best_match = (None if os.environ.get('JITSERVE_NO_MATCH') else self.dynamic_clustering.find_best_match(unfinished_graph))
+         logger.info(
+             f"DeepResearch collection_id: {collection_id}, stage_id: {stage_id}, best_match: {best_match}"
+         )
+diff --git a/jitserve/scheduler/policy.py b/jitserve/scheduler/policy.py
+index 8e5ffff..720b526 100644
+--- a/jitserve/scheduler/policy.py
++++ b/jitserve/scheduler/policy.py
+@@ -8,6 +8,25 @@ from vllm.logger import init_logger
+ 
+ logger = init_logger(__name__)
+ DEFAULT_SCHEDULE_INTERVAL = 0.02 # 20 ms
++import os as _os
++_TRACE_PATH = _os.environ.get('JITSERVE_TRACE')
++_TRACE_FH = open(_TRACE_PATH, 'a', buffering=1 << 20) if _TRACE_PATH else None
++_TRACE_LAST_FLUSH = [0.0]
++def _trace(*fields):
++    if _TRACE_FH is None:
++        return
++    _TRACE_FH.write(','.join(str(f) for f in fields) + '\n')
++    now = time.time()
++    if now - _TRACE_LAST_FLUSH[0] > 2.0:
++        _TRACE_FH.flush()
++        _TRACE_LAST_FLUSH[0] = now
++def _sg_fields(sg):
++    ri = sg.request_info
++    return (sg.request_id, sg.collection_id, sg.request_type.name,
++            getattr(ri, 'stage_id', ''), sg.seqs[0].get_prompt_len(),
++            ri.output_len, sg.seqs[0].get_decode_len(),
++            round(sg.deadline, 3), round(sg.arrival_time, 3),
++            getattr(sg.sampling_params, 'max_tokens', ''))
+ 
+ class BasePolicy(ABC):
+     '''
+@@ -79,7 +98,12 @@ class BasePolicy(ABC):
+     @staticmethod
+     def _predicted_len(seq_group: SequenceGroup) -> int:
+         """Current upper bound on the total output length (refined online)."""
+-        return seq_group.request_info.output_len
++        n = seq_group.request_info.output_len
++        if _os.environ.get('JITSERVE_CAP_MAXTOK'):
++            mt = getattr(seq_group.sampling_params, 'max_tokens', None)
++            if mt:
++                n = min(n, mt)
++        return n
+ 
+     @classmethod
+     def _remaining_len(cls, seq_group: SequenceGroup) -> int:
+@@ -102,12 +126,14 @@ class BasePolicy(ABC):
+         if seq_group.collection_id not in self.seq_group_dict:
+             self.seq_group_dict[seq_group.collection_id] = []
+         self.seq_group_dict[seq_group.collection_id].append(seq_group)
++        _trace('A', round(time.time(), 3), *_sg_fields(seq_group))
+     
+     def delete_seq_group(self, seq_group: SequenceGroup) -> None:
+         '''
+         Remove a sequence group from the policy.
+         If the collection_id corresponds to an empty list, the key-value pair is deleted.
+         '''
++        _trace('F', round(time.time(), 3), *_sg_fields(seq_group))
+         if seq_group.collection_id in self.seq_group_dict:
+             if seq_group in self.seq_group_dict[seq_group.collection_id]:
+                 self.seq_group_dict[seq_group.collection_id].remove(seq_group)
+@@ -271,12 +297,21 @@ class SLOPolicy(BasePolicy):
+         # §4.2: deemed goodput is inflated by δ per frame a request waits, so
+         # long-waiting (e.g. best-effort) requests eventually rise in priority.
+         self.starvation_delta = starvation_delta
++        if _os.environ.get('JITSERVE_STARVATION_DELTA'):
++            self.starvation_delta = float(_os.environ['JITSERVE_STARVATION_DELTA'])
++        if _os.environ.get('JITSERVE_PENALTY'):
++            self.penalty_factor = float(_os.environ['JITSERVE_PENALTY'])
++        logger.info('SLO policy penalty=%s starvation_delta=%s tot_max=%s cap_maxtok=%s',
++                    self.penalty_factor, self.starvation_delta,
++                    bool(_os.environ.get('JITSERVE_TOT_MAX')),
++                    bool(_os.environ.get('JITSERVE_CAP_MAXTOK')))
+         logger.info("SLO policy is used")
+         
+     def allocation_control(self, seq_group: SequenceGroup) -> float:
+         # §4.2: len_rem and bandwidth are aggregated over the current stage.
+         unit_time = self._get_interval_time()
+-        return sum(unit_time * self._remaining_len(peer)
++        agg = max if _os.environ.get('JITSERVE_TOT_MAX') else sum
++        return agg(unit_time * self._remaining_len(peer)
+                    for peer in self.seq_group_dict[seq_group.collection_id])
+ 
+     def _starvation_bonus(self, seq_group: SequenceGroup,
+@@ -346,6 +381,9 @@ class SLOPolicy(BasePolicy):
+                                                       remain_time, serve_time)
+ 
+         reward += self._starvation_bonus(seq_group, cur_time)
++        _trace('P', round(cur_time, 3), *_sg_fields(seq_group),
++               round(remain_time, 3), round(serve_time, 3), f'{reward:.4g}',
++               int(seq_group.seqs[0].status), round(unit_time, 5))
+         return reward, remain_time
+ 
+     def get_priority(self, seq_group: SequenceGroup) -> float:
+diff --git a/scripts/ablation/benchmark_e2e_burst.sh b/scripts/ablation/benchmark_e2e_burst.sh
+index 905d9ad..4ebfcb3 100755
+--- a/scripts/ablation/benchmark_e2e_burst.sh
++++ b/scripts/ablation/benchmark_e2e_burst.sh
+@@ -1,10 +1,10 @@
+ #!/bin/bash
+-policies=("jitserve" "ltr" "fcfs" "vllm" "srtf" "autellix")
++policies=(${POLICIES:-"jitserve" "ltr" "fcfs" "vllm" "srtf" "autellix"})
+ rates=(6.0)
+ batch_sizes=(32)
+ penalty_factors=(100)
+-output_dir="batch_result/test_burst"
+-model="meta-llama/Llama-3.1-8B-Instruct"
++output_dir="${OUTPUT_DIR:-batch_result/test_burst}"
++model="${MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
+ 
+ # trace config paths
+ default_trace_file="traces/lmsys.json"
+@@ -144,7 +144,7 @@ for rate in "${rates[@]}"; do
+                     echo "LMSYS prompt count: $num_lmsys"
+                 fi
+ 
+-                extra_args=""
++                extra_args="${EXTRA_SERVER_ARGS:-}"
+                 if [ "$use_all_node" = "true" ]; then
+                     extra_args="$extra_args --use-all-node"
+                 fi
+diff --git a/scripts/ablation/benchmark_slosserve.sh b/scripts/ablation/benchmark_slosserve.sh
+index c6b55d2..a67e867 100755
+--- a/scripts/ablation/benchmark_slosserve.sh
++++ b/scripts/ablation/benchmark_slosserve.sh
+@@ -1,10 +1,10 @@
+ #!/bin/bash
+-policies=("slosserve" "jitserve")
++policies=(${POLICIES:-"slosserve" "jitserve"})
+ rates=(2.0 2.5 3.0 3.5 4.0 4.5)
+ batch_sizes=(32)
+ penalty_factors=(100)
+-output_dir="batch_result/ablation-slo/"
+-model="meta-llama/Llama-3.1-8B-Instruct"
++output_dir="${OUTPUT_DIR:-batch_result/ablation-slo/}"
++model="${MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
+ 
+ # trace config paths
+ default_trace_file="traces/lmsys.json"
+@@ -142,7 +142,7 @@ for rate in "${rates[@]}"; do
+                     echo "LMSYS prompt count: $num_lmsys"
+                 fi
+ 
+-                extra_args=""
++                extra_args="${EXTRA_SERVER_ARGS:-}"
+                 if [ "$use_all_node" = "true" ]; then
+                     extra_args="$extra_args --use-all-node"
+                 fi
+diff --git a/scripts/e2e/benchmark_oracle.sh b/scripts/e2e/benchmark_oracle.sh
+index da454fc..49f835a 100755
+--- a/scripts/e2e/benchmark_oracle.sh
++++ b/scripts/e2e/benchmark_oracle.sh
+@@ -1,10 +1,10 @@
+ #!/bin/bash
+-policies=("jitserve" "oracle")
++policies=(${POLICIES:-"jitserve" "oracle"})
+ rates=(3.5 4.0 4.5 5.0 5.5 6.0)
+ batch_sizes=(32)
+ penalty_factors=(100)
+-output_dir="batch_result/e2e-oracle/"
+-model="meta-llama/Llama-3.1-8B-Instruct"
++output_dir="${OUTPUT_DIR:-batch_result/e2e-oracle/}"
++model="${MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
+ 
+ # trace config paths
+ default_trace_file="traces/lmsys.json"
+@@ -142,7 +142,7 @@ for rate in "${rates[@]}"; do
+                     echo "LMSYS prompt count: $num_lmsys"
+                 fi
+ 
+-                extra_args=""
++                extra_args="${EXTRA_SERVER_ARGS:-}"
+                 if [ "$use_all_node" = "true" ]; then
+                     extra_args="$extra_args --use-all-node"
+                 fi
+diff --git a/scripts/e2e/benchmark_rps.sh b/scripts/e2e/benchmark_rps.sh
+index f1d60f1..48ac3fb 100755
+--- a/scripts/e2e/benchmark_rps.sh
++++ b/scripts/e2e/benchmark_rps.sh
+@@ -1,12 +1,12 @@
+ #!/bin/bash
+-policies=("jitserve" "fcfs" "vllm" "ltr" "autellix")
++policies=(${POLICIES:-"jitserve" "fcfs" "vllm" "ltr" "autellix"})
+ rates=(${RATES:-4.0 4.5 5.0 5.5 6.0 6.5})   # e.g. RATES=6.0 for a single ~10-min point
+ batch_sizes=(32)
+ penalty_factors=(100)
+ max_num_seqs=128           # cap on concurrently running requests, same for every policy
+ gmax_window=32             # GMAX window B per frame (JITServe only)
+-output_dir="batch_result/e2e-rps/"
+-model="meta-llama/Llama-3.1-8B-Instruct"
++output_dir="${OUTPUT_DIR:-batch_result/e2e-rps/}"
++model="${MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
+ 
+ # trace config paths
+ default_trace_file="traces/lmsys.json"
+@@ -145,7 +145,7 @@ for rate in "${rates[@]}"; do
+                     echo "LMSYS prompt count: $num_lmsys"
+                 fi
+ 
+-                extra_args=""
++                extra_args="${EXTRA_SERVER_ARGS:-}"
+                 if [ "$use_all_node" = "true" ]; then
+                     extra_args="$extra_args --use-all-node"
+                 fi
+diff --git a/scripts/e2e/benchmark_throughput.sh b/scripts/e2e/benchmark_throughput.sh
+index b079711..9a0ed4a 100755
+--- a/scripts/e2e/benchmark_throughput.sh
++++ b/scripts/e2e/benchmark_throughput.sh
+@@ -1,10 +1,10 @@
+ #!/bin/bash
+-policies=("jitserve" "fcfs")
++policies=(${POLICIES:-"jitserve" "fcfs"})
+ rates=(3.5 4.0 4.5)
+ batch_sizes=(32)
+ penalty_factors=(100)
+-output_dir="batch_result/e2e-throughput"
+-model="meta-llama/Llama-3.1-8B-Instruct"
++output_dir="${OUTPUT_DIR:-batch_result/e2e-throughput}"
++model="${MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
+ 
+ # trace config paths
+ default_trace_file="traces/lmsys.json"
+@@ -142,7 +142,7 @@ for rate in "${rates[@]}"; do
+                     echo "LMSYS prompt count: $num_lmsys"
+                 fi
+ 
+-                extra_args=""
++                extra_args="${EXTRA_SERVER_ARGS:-}"
+                 if [ "$use_all_node" = "true" ]; then
+                     extra_args="$extra_args --use-all-node"
+                 fi
+diff --git a/scripts/e2e/benchmark_timeline.sh b/scripts/e2e/benchmark_timeline.sh
+index 0ae0808..d046598 100755
+--- a/scripts/e2e/benchmark_timeline.sh
++++ b/scripts/e2e/benchmark_timeline.sh
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ # config setting for experiments
+-policies=("jitserve" "ltr" "fcfs" "vllm" "autellix")
++policies=(${POLICIES:-"jitserve" "ltr" "fcfs" "vllm" "autellix"})
+ rates=(6.0)
+ batch_sizes=(32)
+ penalty_factors=(100)
+@@ -10,9 +10,9 @@ gmax_window=32             # GMAX window B per frame (JITServe only)
+ # model and output dir settings
+ # we also conduct experiments for Qwen/Qwen2.5-14B-Instruct, meta-llama/Llama-3.1-70B-Instruct, Qwen/Qwen3-30B-A3B
+ # for simplicity, we only use one model in this script
+-model="meta-llama/Llama-3.1-8B-Instruct"
++model="${MODEL:-meta-llama/Llama-3.1-8B-Instruct}"
+ model_short_name="${model##*/}"
+-output_dir="batch_result/e2e-timeline/${model_short_name}/"
++output_dir="${OUTPUT_DIR:-batch_result/e2e-timeline}/${model_short_name}/"
+ 
+ # trace config paths
+ default_trace_file="traces/lmsys.json"
+@@ -153,7 +153,7 @@ for rate in "${rates[@]}"; do
+                     echo "LMSYS prompt count: $num_lmsys"
+                 fi
+ 
+-                extra_args=""
++                extra_args="${EXTRA_SERVER_ARGS:-}"
+                 if [ "$use_all_node" = "true" ]; then
+                     extra_args="$extra_args --use-all-node"
+                 fi
+## nvidia-smi
+Thu Dec  3 00:37:32 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.120                Driver Version: 550.120        CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-SXM4-40GB          On  |   00000000:01:00.0 Off |                    0 |
+| N/A   45C    P0             34W /  400W |      14MiB /  40960MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
++-----------------------------------------------------------------------------------------+
+## trace sha
+9399a98751689b3d2f1e30ba56ecc158f119b86f1b73efcc9e90bf16651b1a3b  traces/lmsys_num_prompts_3000_request_ratio_1.0_1.0_1.0.json

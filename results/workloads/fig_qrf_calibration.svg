@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" style="font-family: -apple-system, Helvetica, Arial, sans-serif; background:#fff;">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="58" y="20" font-size="13" font-weight="700" fill="#111">A. QRF Predicted Mean vs. Actual Length</text>
+  <line x1="58" y1="233.0" x2="358" y2="233.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="237.0" text-anchor="end" font-size="10.5" fill="#555">0</text>
+  <line x1="58" y1="188.0" x2="358" y2="188.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="192.0" text-anchor="end" font-size="10.5" fill="#555">150</text>
+  <line x1="58" y1="143.0" x2="358" y2="143.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="147.0" text-anchor="end" font-size="10.5" fill="#555">300</text>
+  <line x1="58" y1="98.0" x2="358" y2="98.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="102.0" text-anchor="end" font-size="10.5" fill="#555">450</text>
+  <line x1="58" y1="53.0" x2="358" y2="53.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="51" y="57.0" text-anchor="end" font-size="10.5" fill="#555">600</text>
+  <line x1="58" y1="38" x2="58" y2="233" stroke="#111" stroke-width="1.2"/>
+  <line x1="58" y1="233" x2="358" y2="233" stroke="#111" stroke-width="1.2"/>
+  <line x1="58" y1="148.7" x2="358" y2="148.7" stroke="#666" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="354" y="144.7" text-anchor="end" font-size="9.5" fill="#444">Actual Chat mean (281)</text>
+  <line x1="58" y1="186.2" x2="358" y2="186.2" stroke="#111" stroke-width="1.2" stroke-dasharray="2,2"/>
+  <text x="354" y="197.2" text-anchor="end" font-size="9.5" fill="#111">Actual ToT live mean (156)</text>
+  <text x="83.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.25</text>
+  <text x="145.5" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.50</text>
+  <text x="208.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.75</text>
+  <text x="270.5" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.90</text>
+  <text x="333.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.95</text>
+  <polyline fill="none" stroke="#111" stroke-width="2" points="83.0,175.7 145.5,143.7 208.0,119.8 270.5,82.1 333.0,56.6"/>
+  <polyline fill="none" stroke="#777" stroke-width="1.8" stroke-dasharray="5,3" points="83.0,181.9 145.5,156.7 208.0,130.6 270.5,94.2 333.0,65.0"/>
+  <circle cx="83.0" cy="175.7" r="3.5" fill="#111"/>
+  <text x="83.0" y="167.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">191</text>
+  <circle cx="145.5" cy="143.7" r="3.5" fill="#111"/>
+  <text x="145.5" y="135.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">298</text>
+  <circle cx="208.0" cy="119.8" r="3.5" fill="#111"/>
+  <text x="208.0" y="111.8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">377</text>
+  <circle cx="270.5" cy="82.1" r="3.5" fill="#111"/>
+  <text x="270.5" y="74.1" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">503</text>
+  <circle cx="333.0" cy="56.6" r="3.5" fill="#111"/>
+  <text x="333.0" y="48.6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#111">588</text>
+  <rect x="80.0" y="178.9" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="142.5" y="153.7" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="205.0" y="127.6" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="267.5" y="91.2" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <rect x="330.0" y="62.0" width="6" height="6" fill="#fff" stroke="#666" stroke-width="1.5"/>
+  <line x1="68" y1="267" x2="88" y2="267" stroke="#111" stroke-width="2"/>
+  <circle cx="78" cy="267" r="3" fill="#111"/>
+  <text x="93" y="271" font-size="10" fill="#111">ToT prompts</text>
+  <line x1="183" y1="267" x2="203" y2="267" stroke="#777" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="208" y="271" font-size="10" fill="#555">Chat prompts</text>
+  <text x="16" y="136" transform="rotate(-90 16 136)" text-anchor="middle" font-size="10.5" fill="#444">Tokens</text>
+  <text x="430" y="20" font-size="13" font-weight="700" fill="#111">B. QRF Mean Absolute Error (Tokens)</text>
+  <line x1="430" y1="233.0" x2="730" y2="233.0" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="237.0" text-anchor="end" font-size="10.5" fill="#555">0</text>
+  <line x1="430" y1="177.3" x2="730" y2="177.3" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="181.3" text-anchor="end" font-size="10.5" fill="#555">100</text>
+  <line x1="430" y1="121.6" x2="730" y2="121.6" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="125.6" text-anchor="end" font-size="10.5" fill="#555">200</text>
+  <line x1="430" y1="65.9" x2="730" y2="65.9" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="423" y="69.9" text-anchor="end" font-size="10.5" fill="#555">300</text>
+  <line x1="430" y1="38" x2="430" y2="233" stroke="#111" stroke-width="1.2"/>
+  <line x1="430" y1="233" x2="730" y2="233" stroke="#111" stroke-width="1.2"/>
+  <rect x="446.0" y="135.7" width="28" height="97.3" fill="#b0b0b0" stroke="#111" stroke-width="1"/>
+  <text x="460.0" y="129.7" text-anchor="middle" font-size="10" font-weight="600" fill="#111">175</text>
+  <text x="460.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.25</text>
+  <rect x="506.0" y="150.3" width="28" height="82.7" fill="#111111" stroke="#111" stroke-width="1"/>
+  <text x="520.0" y="144.3" text-anchor="middle" font-size="10" font-weight="600" fill="#111">148</text>
+  <text x="520.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.50</text>
+  <rect x="566.0" y="141.1" width="28" height="91.9" fill="#b0b0b0" stroke="#111" stroke-width="1"/>
+  <text x="580.0" y="135.1" text-anchor="middle" font-size="10" font-weight="600" fill="#111">165</text>
+  <text x="580.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.75</text>
+  <rect x="626.0" y="95.4" width="28" height="137.6" fill="#b0b0b0" stroke="#111" stroke-width="1"/>
+  <text x="640.0" y="89.4" text-anchor="middle" font-size="10" font-weight="600" fill="#111">247</text>
+  <text x="640.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.90</text>
+  <rect x="686.0" y="56.3" width="28" height="176.7" fill="#555555" stroke="#111" stroke-width="1"/>
+  <text x="700.0" y="50.3" text-anchor="middle" font-size="10" font-weight="600" fill="#111">317</text>
+  <text x="700.0" y="249" text-anchor="middle" font-size="10.5" fill="#222">q=0.95</text>
+  <text x="580" y="271" text-anchor="middle" font-size="10" fill="#555">q=0.50 cuts MAE in half vs. default q=0.95 (148 vs. 317)</text>
+</svg>

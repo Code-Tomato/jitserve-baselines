@@ -16,6 +16,8 @@
 #   followup JITServe vs LTR on a fresh trace and at 4.5 req/s, no_stage_deadlines rerun (~2.5 h)
 #   diag    long-stream diagnosis: per-request policy trace, JITServe/LTR, penalty and
 #           ToT-aggregation tests, feature-off runs (~6 h; see stage_diag)
+#   workloads  no-max_tokens feature ablations across Bursty, Poisson, and Uniform
+#              arrivals on the 3,000-request trace (~4-5 h; see stage_workloads)
 #   pack    tar results + figures into ~/jitserve_results_<timestamp>.tar.gz
 #
 # Env:
@@ -197,6 +199,39 @@ if "JITSERVE_TRACE" not in s:
         "               round(remain_time, 3), round(serve_time, 3), f'{reward:.4g}',\n"
         "               int(seq_group.seqs[0].status), round(unit_time, 5))\n"
         "        return reward, remain_time\n")
+    open(p, "w").write(s)
+PYEOF
+  # Arrival-pattern override for workload comparisons (default unset = unchanged behavior):
+  #   JITSERVE_ARRIVAL_MODE=bursty   -> BurstGPT trace (same as --burst True)
+  #   JITSERVE_ARRIVAL_MODE=poisson  -> true Poisson process (exponential inter-arrivals, seeded)
+  #   JITSERVE_ARRIVAL_MODE=uniform  -> constant inter-arrival spacing (CV = 0)
+  python3 - <<'PYEOF'
+p = "benchmark/trace/client.py"
+s = open(p).read()
+if "JITSERVE_ARRIVAL_MODE" not in s:
+    anchor = "    # if burst using the burst pattern\n    if burst:\n"
+    assert s.count(anchor) == 1, "client.py arrival anchor not found"
+    patch = (
+        "    _arrival_mode = os.environ.get('JITSERVE_ARRIVAL_MODE', '').lower()\n"
+        "    if _arrival_mode == 'bursty':\n"
+        "        burst = True\n"
+        "    elif _arrival_mode == 'uniform':\n"
+        "        print(f'Using uniform arrival pattern (interval={poisson_lambda/1000.0:.4f}s).', flush=True)\n"
+        "        for request in input_requests:\n"
+        "            await asyncio.sleep(poisson_lambda / 1000.0)\n"
+        "            yield request\n"
+        "        return\n"
+        "    elif _arrival_mode == 'poisson':\n"
+        "        _seed = int(os.environ.get('JITSERVE_ARRIVAL_SEED', '42'))\n"
+        "        _rng = np.random.default_rng(_seed)\n"
+        "        print(f'Using Poisson (exponential) arrival pattern (mean={poisson_lambda/1000.0:.4f}s, seed={_seed}).', flush=True)\n"
+        "        for request in input_requests:\n"
+        "            await asyncio.sleep(float(_rng.exponential(poisson_lambda / 1000.0)))\n"
+        "            yield request\n"
+        "        return\n"
+        "    # if burst using the burst pattern\n    if burst:\n"
+    )
+    s = s.replace(anchor, patch)
     open(p, "w").write(s)
 PYEOF
   mkdir -p benchmarks/dataset/trace
@@ -449,6 +484,145 @@ stage_diag() {
   log "Diag runs done"
 }
 
+stage_workloads() {
+  # No-max_tokens feature ablations across 3 arrival patterns on the same 3,000-request trace:
+  #   bursty  (BurstGPT real trace, CV ~ 1.53)
+  #   poisson (true exponential inter-arrivals, CV ~ 1.00, fixed seed=42)
+  #   uniform (constant spacing, CV = 0.00)
+  # Variants (ZERO use of max_tokens):
+  #   jitserve              stock JITServe (QRF q=0.95, graph matching, stage deadlines, sum peers)
+  #   tot_max               parallel peer aggregation sum -> max
+  #   qrf_q50               QRF confidence quantile 0.95 -> 0.50 (median)
+  #   qrf_q50_tot_max       both realistic no-max_tokens improvements combined
+  #   no_length_prediction  constant 1024 length (--use-default-length --disable-online-refinement)
+  #   no_stage_deadlines    total agent deadline instead of per-stage split (--use-total-deadline)
+  #   no_matching           graph matching forced to no-match (JITSERVE_NO_MATCH=1)
+  #   ltr                   length-aware baseline (QRF q=0.95)
+  preflight; activate; patch_scripts; server_args
+  grep -q JITSERVE_ARRIVAL_MODE benchmark/trace/client.py || die "client.py lacks arrival-mode hook"
+  local t=traces/lmsys_num_prompts_3000_request_ratio_1.0_1.0_1.0.json
+  [[ -f "$t" ]] || die "copy the saved 3,000-request trace into $t first"
+  mkdir -p batch_result/workloads
+  { echo "## pip freeze"; uv pip freeze 2>/dev/null || pip freeze
+    echo "## git"; git rev-parse HEAD; git status --short; git diff
+    echo "## nvidia-smi"; nvidia-smi
+    echo "## trace sha"; sha256sum "$t"
+  } > batch_result/workloads/environment.txt 2>&1
+
+  # Profile QRF quantile calibration on the 3,000-request trace (no GPU needed, ~10s)
+  if [[ ! -s batch_result/workloads/qrf_profile.json ]]; then
+    log "Profiling QRF quantile predictions across q={0.25, 0.50, 0.75, 0.90, 0.95}"
+    python3 - "$t" batch_result/workloads/qrf_profile.json <<'PYEOF'
+import json, sys, numpy as np
+from jitserve.request_analyzer.prediction import (
+    load_model, LengthDistribution, DEFAULT_MODEL_PATH, DEFAULT_TOKENIZER_PATH
+)
+trace = json.load(open(sys.argv[1]))
+model, vec = load_model(DEFAULT_MODEL_PATH, DEFAULT_TOKENIZER_PATH)
+prompts = [r["prompt"] for r in trace]
+dist = LengthDistribution(vec, model, quantile=0.95, cache_size=len(prompts) + 100)
+# Warm all prompts in batches of 256
+for i in range(0, len(prompts), 256):
+    dist._samples(prompts[i:i+256])
+samples = [dist._cache[p] for p in prompts]
+type_names = {0: "Latency", 1: "Throughput", 2: "ToT"}
+out = {"n_prompts": len(trace), "by_type": {}}
+for tid, tname in type_names.items():
+    idxs = [i for i, r in enumerate(trace) if r.get("request_type") == tid]
+    actuals = np.array([trace[i]["output_len"] for i in idxs], dtype=float)
+    entry = {
+        "n": len(idxs),
+        "trace_output_len_mean": round(float(actuals.mean()), 2),
+        "trace_output_len_median": round(float(np.median(actuals)), 2),
+        "trace_output_len_p95": round(float(np.quantile(actuals, 0.95)), 2),
+        "quantiles": {}
+    }
+    for q in (0.25, 0.50, 0.75, 0.90, 0.95):
+        preds = np.array([int(np.quantile(samples[i], q)) for i in idxs], dtype=float)
+        entry["quantiles"][f"{q:.2f}"] = {
+            "pred_mean": round(float(preds.mean()), 2),
+            "pred_median": round(float(np.median(preds)), 2),
+            "pred_p90": round(float(np.quantile(preds, 0.90)), 2),
+            "pct_over_256": round(float((preds > 256).mean() * 100), 1),
+            "pct_ge_1024": round(float((preds >= 1024).mean() * 100), 1),
+            "mae_vs_trace": round(float(np.abs(preds - actuals).mean()), 2),
+        }
+    out["by_type"][tname] = entry
+with open(sys.argv[2], "w") as f:
+    json.dump(out, f, indent=2)
+print("Saved QRF profile:", json.dumps(out["by_type"]["ToT"], indent=2))
+PYEOF
+  fi
+
+  # Pre-start two clean QRF prediction servers (q=0.95 on 65433, q=0.50 on 65434)
+  pkill -f "jitserve.request_analyzer.prediction" 2>/dev/null || true
+  sleep 2
+  log "Starting QRF prediction servers: q=0.95 (port 65433) and q=0.50 (port 65434)"
+  python3 -m jitserve.request_analyzer.prediction --port 65433 --quantile 0.95 > batch_result/workloads/qrf_95.log 2>&1 &
+  WORKLOADS_QRF95_PID=$!
+  python3 -m jitserve.request_analyzer.prediction --port 65434 --quantile 0.50 > batch_result/workloads/qrf_50.log 2>&1 &
+  WORKLOADS_QRF50_PID=$!
+  trap 'kill "${WORKLOADS_QRF95_PID:-}" "${WORKLOADS_QRF50_PID:-}" 2>/dev/null || true' EXIT
+
+  python3 - "$t" <<'PYEOF'
+import json, sys, time
+from jitserve.request_analyzer.prediction import PredictionClient
+clients = [PredictionClient(port=65433), PredictionClient(port=65434)]
+deadline = time.time() + 180
+while not all(c.is_alive() for c in clients):
+    if time.time() > deadline:
+        raise RuntimeError("QRF prediction servers did not start in time")
+    time.sleep(2)
+# Warm both servers on all chat-formatted trace prompts so no run hits cold-start timeouts
+import os as _os, sys as _sys
+_sys.path.insert(0, "benchmark")
+from trace.client import get_prompt_format_func
+fmt = get_prompt_format_func(_os.environ.get("MODEL", "Llama-3.1-8B-Instruct"))
+raw = [r["prompt"] for r in json.load(open(sys.argv[1]))]
+formatted = [fmt(x) for x in raw]
+for port, c in zip((65433, 65434), clients):
+    tot_n, tot_s = 0, 0
+    for i in range(0, len(formatted), 128):
+        res = c.predict(formatted[i:i+128])
+        assert res and len(res) == len(formatted[i:i+128]), f"QRF warmup failed on port {port}"
+        tot_n += len(res); tot_s += sum(res)
+    print(f"QRF port {port} ready & warmed on {tot_n} chat prompts (mean={tot_s/tot_n:.1f})", flush=True)
+PYEOF
+
+  local modes=(${WORKLOAD_MODES:-bursty poisson uniform})
+  local variants=(
+    "jitserve|jitserve|--prediction-port 65433|"
+    "tot_max|jitserve|--prediction-port 65433|JITSERVE_TOT_MAX=1"
+    "qrf_q50|jitserve|--prediction-port 65434|"
+    "qrf_q50_tot_max|jitserve|--prediction-port 65434|JITSERVE_TOT_MAX=1"
+    "no_length_prediction|jitserve|--use-default-length --disable-online-refinement|"
+    "no_stage_deadlines|jitserve|--prediction-port 65433 --use-total-deadline|"
+    "no_matching|jitserve|--prediction-port 65433|JITSERVE_NO_MATCH=1"
+    "ltr|ltr|--prediction-port 65433|"
+  )
+  local only="${WORKLOAD_VARIANTS:-}" mode v name policy flags envs out logf
+  for mode in "${modes[@]}"; do
+    for v in "${variants[@]}"; do
+      IFS='|' read -r name policy flags envs <<<"$v"
+      [[ -z "$only" || " $only " == *" $name "* ]] || continue
+      out="batch_result/workloads/$mode/$name"
+      logf="$out/scheduler_${policy}_6.0_32_100.log"
+      if [[ -f "$logf" ]] && grep -q "Weighted Gpt" "$logf"; then
+        log "Workloads $mode/$name already complete, skipping"
+        continue
+      fi
+      mkdir -p "$out"; rm -f "$out/policy_trace.csv"
+      log "Workloads $mode/$name: policy=$policy flags='${flags}' env='${envs}'"
+      env $envs JITSERVE_ARRIVAL_MODE="$mode" JITSERVE_TRACE="$WORK/$out/policy_trace.csv" \
+        OUTPUT_DIR="$out" POLICIES="$policy" RATES=6.0 \
+        EXTRA_SERVER_ARGS="${EXTRA_SERVER_ARGS} ${flags}" \
+        bash scripts/e2e/benchmark_rps.sh
+      log "Workloads $mode/$name done: $(wc -l < "$out/policy_trace.csv" 2>/dev/null || echo 0) trace rows"
+    done
+  done
+  log "All workload runs done"
+}
+
 stage_multi() {
   preflight; activate
   local n
@@ -476,6 +650,7 @@ case "${1:-}" in
   repeat) stage_repeat ;;
   followup) stage_followup ;;
   diag)  stage_diag ;;
+  workloads) stage_workloads ;;
   plots) plots ;;
   pack)  stage_pack ;;
   *) sed -n '2,29p' "$0"; exit 1 ;;
